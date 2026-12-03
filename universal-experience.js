@@ -197,7 +197,7 @@
 
   const ActionService = Object.freeze({
     register(id, definition) {
-      if (!/^[a-z][a-z0-9.-]{2,80}$/.test(String(id)) || typeof definition?.execute !== 'function') throw new Error('Invalid allow-listed action definition.');
+      if (!/^[a-z][A-Za-z0-9.-]{2,80}$/.test(String(id)) || typeof definition?.execute !== 'function') throw new Error('Invalid allow-listed action definition.');
       actionRegistry.set(id, Object.freeze({ permission:definition.permission || (()=>true), validate:definition.validate || (()=>true), execute:definition.execute, label:cleanString(definition.label || id,100), sensitive:definition.sensitive !== false }));
     },
     list() { return [...actionRegistry.entries()].map(([id,item])=>({id,label:item.label,sensitive:item.sensitive})); },
