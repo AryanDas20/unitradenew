@@ -43,7 +43,7 @@ Do not store private chat files, identity documents or sensitive records in the 
 | `SUPABASE_PRIVATE_BUCKET` | `unitrade-private` |
 | `FIREBASE_SERVICE_ACCOUNT` | Complete Firebase Admin service-account JSON (single-line JSON value) |
 
-Agent37 variables are documented in `AGENT37_SETUP.md`. Never expose the Supabase service-role key or Firebase Admin credentials in browser files, GitHub, logs or chat.
+Google Gemini variables are documented in `GEMINI_SETUP.md`. Never expose the Supabase service-role key or Firebase Admin credentials in browser files, GitHub, logs or chat.
 
 ## Upload and download design
 

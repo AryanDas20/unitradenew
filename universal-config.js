@@ -3,7 +3,7 @@
   'use strict';
   const defaults = {
     app: { id: 'unitrade', name: 'UniTrade', context: 'A campus reuse and marketplace platform.' },
-    adapters: { auth: 'firebase', database: 'firestore', storage: 'supabase', realtime: 'firestore', ai: 'agent37-compatible' },
+    adapters: { auth: 'firebase', database: 'firestore', storage: 'supabase', realtime: 'firestore', ai: 'google-gemini' },
     features: {
       profile: true, profilePrivacy: true, directMessaging: true, groupMessaging: true,
       attachments: true, aiChatbot: true, aiActions: true, aiHistory: true,
@@ -18,7 +18,7 @@
     navigation: { chatLauncher: true, accountHub: true, notificationCentre: true },
     permissions: { requireVerifiedEmailForMessaging: true, allowPublicProfiles: true, groupMemberLimit: 20, groupAdminActions: true },
     theme: { inheritHostTokens: true, accent: 'inherit' },
-    ai: { provider: 'agent37', maxMessageLength: 2000, historyPageSize: 30 },
+    ai: { provider: 'google-gemini', maxMessageLength: 2000, historyPageSize: 30 },
     storage: { publicBucket: 'unitrade-media', privateBucket: 'unitrade-private', maxChatAttachmentBytes: 15728640, maxChatAttachments: 5 },
     limits: { profileImageBytes: 3145728, messageTextLength: 2000, activityPageSize: 30, conversationPageSize: 60 }
   };

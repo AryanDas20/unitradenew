@@ -1,6 +1,6 @@
 # Universal Website Experience — integration guide
 
-This layer separates reusable account, profile, messaging, notification and AI capabilities from UniTrade's marketplace-specific business rules. It is currently integrated with vanilla JavaScript, Firebase Authentication, Firestore, Supabase Storage and Agent37. The service boundaries are designed to be reusable, but changing providers requires writing and testing the matching adapter.
+This layer separates reusable account, profile, messaging, notification and AI capabilities from UniTrade's marketplace-specific business rules. It is currently integrated with vanilla JavaScript, Firebase Authentication, Firestore, Supabase Storage and Google Gemini. The service boundaries are designed to be reusable, but changing providers requires writing and testing the matching adapter.
 
 ## Files
 
@@ -10,7 +10,7 @@ This layer separates reusable account, profile, messaging, notification and AI c
 | `universal-experience.js` | Domain-neutral service APIs and adapter registry |
 | `universal-hub.js` / `.css` | Profile editor, account centre, preferences, activity, notifications and AI Wish |
 | `universal-chat.js` / `.css` | Direct/group chat, group management and private staged attachments |
-| `agent37-widget.js` / `.css` | Floating Q&A assistant and account-scoped chat history |
+| `gemini-widget.js` / `.css` | Floating Q&A assistant and account-scoped chat history |
 | `storage-service.js` | Supabase public/private storage adapter |
 | `api/` | Authenticated server routes for group management, file access and AI action parsing |
 
@@ -26,7 +26,7 @@ Current feature defaults:
 | Direct messaging | Enabled | Two-person Firestore conversations |
 | Group messaging | Enabled | 3–20 members; server-side membership management |
 | Attachments | Enabled | Up to 5 per message, 15 MB each; private Supabase bucket |
-| AI chatbot and history | Enabled | Agent37 proxy; account history saved for signed-in users |
+| AI chatbot and history | Enabled | Google Gemini proxy; account history saved for signed-in users |
 | AI actions / AI Wish | Enabled | Four allow-listed actions; explicit confirmation |
 | Notifications | Enabled | In-app Firestore notifications and account list/read controls |
 | Settings | Enabled | Appearance, communication, privacy and accessibility preferences |
@@ -79,7 +79,7 @@ Notification preferences for in-app, direct chat, group chat, previews and sound
 
 ## AI boundary
 
-The floating chatbot is for Q&A and cannot read private live marketplace records through this integration. Signed-in users can save a limited number of recent conversations in private Firestore subcollections. AI Wish uses `/api/agent37-action` to parse requests into a fixed set of proposals; it does not execute arbitrary code or queries. The client then asks the user to confirm and calls the corresponding registered action.
+The floating chatbot is for Q&A and cannot read private live marketplace records through this integration. Signed-in users can save a limited number of recent conversations in private Firestore subcollections. AI Wish uses `/api/gemini-action` to parse requests into a fixed set of proposals; it does not execute arbitrary code or queries. The client then asks the user to confirm and calls the corresponding registered action.
 
 ## Adapting to another website
 

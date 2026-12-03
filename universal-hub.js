@@ -193,7 +193,7 @@
       e.preventDefault(); const request=String(new FormData(e.currentTarget).get('request')||'').trim(); const panel=$('#uxhWishProposal'); panel.textContent='Understanding the request…'; proposal=null;
       try {
         const token=await user.getIdToken();
-        const response=await fetch('/api/agent37-action',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},body:JSON.stringify({request})});
+        const response=await fetch('/api/gemini-action',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},body:JSON.stringify({request})});
         const data=await response.json().catch(()=>({})); if(!response.ok)throw new Error(data.error||'AI Wish is unavailable.');
         if(data.clarification){panel.textContent=data.clarification;return;}
         if(data.unsupported){panel.textContent=data.message||'This action is not supported.';return;}

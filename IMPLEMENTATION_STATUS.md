@@ -6,9 +6,9 @@
 **Hosting/API:** Vercel  
 **Identity and database:** Firebase Authentication + Cloud Firestore  
 **Storage:** Supabase Storage  
-**AI provider:** Agent37
+**AI provider:** Google Gemini (direct API)
 
-This report describes the source included in this archive. “Implemented” means code is present; it does not mean the relevant Firebase/Supabase/Agent37 projects have been configured, rules deployed or end-to-end tested in production.
+This report describes the source included in this archive. “Implemented” means code is present; it does not mean the relevant Firebase/Supabase/Google Gemini projects have been configured, rules deployed or end-to-end tested in production.
 
 ## 1. Repository map
 
@@ -23,12 +23,12 @@ This report describes the source included in this archive. “Implemented” mea
 | `api/storage-sign.js`, `api/storage-delete.js` | Signed public media upload and authenticated object deletion |
 | `api/chat-upload-sign.js`, `api/chat-file.js` | Membership-checked signed chat-file upload/download APIs |
 | `api/group-chat.js` | Verified same-campus group creation and member/admin operations |
-| `api/agent37-chat.js`, `api/agent37-action.js` | Agent37 Q&A proxy and restricted AI action proposal parser |
+| `api/gemini-chat.js`, `api/gemini-action.js` | Google Gemini Q&A proxy and restricted AI action proposal parser |
 | `universal-config.js` | Central module flags, profile schema, adapter names and limits |
 | `universal-experience.js` | Reusable profile, settings, activity, notification, AI history, action and group services |
 | `universal-hub.js`, `universal-hub.css` | Account centre, profile editor, preferences, activity, notifications, security and AI Wish |
 | `universal-chat.js`, `universal-chat.css` | Full-screen direct/group chat and staged private attachments |
-| `agent37-widget.js`, `agent37-widget.css` | Floating Q&A chatbot and account-scoped AI history |
+| `gemini-widget.js`, `gemini-widget.css` | Floating Q&A chatbot and account-scoped AI history |
 | `scripts/validate-source.js` | Repeatable static source/JSON validation (`npm run check`) |
 
 ## 2. Existing UniTrade functionality preserved
@@ -57,8 +57,8 @@ The original marketplace routes and service workspaces remain in the project. Th
 
 ### AI and account activity
 
-- Floating Agent37 Q&A chatbot, separate from AI Wish.
-- Owner-scoped Firestore AI conversation history for signed-in users, including saved session references, message list, open, delete and clear operations. Guest transcripts are not saved to an account.
+- Floating Google Gemini Q&A chatbot, separate from AI Wish.
+- Owner-scoped Firestore AI conversation history for signed-in users, including message list, open, delete and clear operations. Guest transcripts are not saved to an account.
 - AI Wish proposes only four predefined actions: update bio, update name, change profile visibility, change theme. Each request needs an explicit confirmation and runs through a registered client action with validation/permission checks.
 - Private account activity metadata and notification centre list/read/delete controls.
 - Password update with Firebase reauthentication; verify-before-update email workflow; current-device sign-out; limited account JSON export.
@@ -73,10 +73,10 @@ The original marketplace routes and service workspaces remain in the project. Th
 2. Enable Email/Password and Google in Firebase Authentication and configure Authorized Domains.
 3. Create Firestore and deploy `firestore.rules` and `firestore.indexes.json`.
 4. Create Supabase bucket `unitrade-media` (public, listing/profile media, 5 MB suggestion) and `unitrade-private` (private, chat attachments, 15 MB suggestion).
-5. Configure Vercel variables: `FIREBASE_SERVICE_ACCOUNT`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_BUCKET`, `SUPABASE_PRIVATE_BUCKET`, `AGENT37_API_KEY`, and either `AGENT37_INSTANCE_ID` or `AGENT37_INSTANCE_URL`.
+5. Configure Vercel variables: `FIREBASE_SERVICE_ACCOUNT`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_BUCKET`, `SUPABASE_PRIVATE_BUCKET`, `GEMINI_API_KEY`, and optional `GEMINI_MODEL` (defaults to `gemini-3.8-flash`).
 6. Redeploy Vercel and test with at least two verified same-campus test users.
 
-See `README.md`, `SUPABASE_STORAGE_SETUP.md` and `AGENT37_SETUP.md` for setup instructions. The `.env.example` file contains blank placeholders only.
+See `README.md`, `SUPABASE_STORAGE_SETUP.md` and `GEMINI_SETUP.md` for setup instructions. The `.env.example` file contains blank placeholders only.
 
 ## 6. Explicitly incomplete / not production-ready
 
@@ -90,7 +90,7 @@ The attached master prompt describes a broader universal product than the curren
 - **Profile:** username is a display label, not a globally unique handle. Profile visibility currently operates inside the verified campus directory; no anonymous global public profile page or contact-permission enforcement is supplied.
 - **AI:** Q&A is not connected to private live marketplace data. AI Wish supports only four approved profile/settings actions. The public chatbot endpoint needs durable rate limiting/abuse monitoring before wide production release.
 - **Storage:** no configurable multi-provider runtime adapter is implemented; the current storage provider is Supabase. Chat attachment type/size validation checks declared MIME and metadata; production systems should add server-side content-signature scanning/virus scanning.
-- **Testing:** there is no verified end-to-end browser run against the live Firebase, Supabase or Agent37 projects in this archive. Firestore rules have not been compiled/deployed by the Firebase CLI as part of this local validation. Manual two-account and mobile tests remain required.
+- **Testing:** there is no verified end-to-end browser run against the live Firebase, Supabase or Google Gemini projects in this archive. Firestore rules have not been compiled/deployed by the Firebase CLI as part of this local validation. Manual two-account and mobile tests remain required.
 - **Marketplace modules:** the existing Vault currently stores resource metadata rather than providing the complete secure file entitlement flow; paid access, institutional verification, trusted server-side impact accounting and complete rental/vacation operations need additional backend workflows.
 
 ## 7. Validation report
@@ -105,7 +105,7 @@ This checks JavaScript syntax across project source files, parses the JSON confi
 
 ## 8. Security reminders
 
-- Never commit Firebase Admin service-account JSON, Supabase service-role keys or Agent37 API keys.
+- Never commit Firebase Admin service-account JSON, Supabase service-role keys or Google Gemini API keys.
 - Keep `unitrade-private` private and do not permit anonymous reads.
 - Do not replace Firestore rules with public read/write rules to silence permission errors.
 - Self-reported college details plus verified email are not proof of enrolment; an institution-controlled verification process is still required for stronger campus trust.

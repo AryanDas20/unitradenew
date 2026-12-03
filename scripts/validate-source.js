@@ -44,7 +44,7 @@ check('Firestore rules file exists', () => {
 
 check('New modules are loaded by index.html', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  for (const script of ['universal-config.js', 'universal-experience.js', 'universal-hub.js', 'universal-chat.js', 'agent37-widget.js']) {
+  for (const script of ['universal-config.js', 'universal-experience.js', 'universal-hub.js', 'universal-chat.js', 'gemini-widget.js']) {
     if (!html.includes(`src="${script}"`)) throw new Error(`${script} is not included in index.html.`);
   }
 });
@@ -67,12 +67,21 @@ check('Expected feature flags are enabled', () => {
   }
 });
 
-check('Secure chat APIs and private bucket configuration exist', () => {
-  for (const file of ['api/group-chat.js', 'api/chat-upload-sign.js', 'api/chat-file.js', 'api/agent37-action.js']) {
+check('Gemini API routes and private bucket configuration exist', () => {
+  for (const file of ['api/group-chat.js', 'api/chat-upload-sign.js', 'api/chat-file.js', 'api/gemini-action.js', 'api/gemini-chat.js']) {
     if (!fs.existsSync(path.join(root, file))) throw new Error(`Missing ${file}.`);
   }
   const storage = fs.readFileSync(path.join(root, 'supabase-config.js'), 'utf8');
   if (!storage.includes("privateBucket: 'unitrade-private'")) throw new Error('Private chat bucket default is missing.');
+});
+
+
+check('Gemini SDK is used only in server-side API routes', () => {
+  const chatApi = fs.readFileSync(path.join(root, 'api/gemini-chat.js'), 'utf8');
+  const actionApi = fs.readFileSync(path.join(root, 'api/gemini-action.js'), 'utf8');
+  const frontend = fs.readFileSync(path.join(root, 'gemini-widget.js'), 'utf8') + fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  if (!chatApi.includes('import("@google/genai")') || !actionApi.includes('import("@google/genai")')) throw new Error('Both Gemini routes must call the official Google SDK.');
+  if (frontend.includes('GEMINI_API_KEY')) throw new Error('Gemini API key must never appear in browser assets.');
 });
 
 if (failures.length) {
@@ -83,3 +92,14 @@ if (failures.length) {
   console.log(`\n${passes.length} source checks passed.`);
   passes.forEach(item => console.log(`  PASS  ${item}`));
 }
+
+check('Google Gemini is configured as the AI provider', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const config = fs.readFileSync(path.join(root, 'universal-config.js'), 'utf8');
+  const widget = fs.readFileSync(path.join(root, 'gemini-widget.js'), 'utf8');
+  const hub = fs.readFileSync(path.join(root, 'universal-hub.js'), 'utf8');
+  if (!pkg.dependencies?.['@google/genai']) throw new Error('Official @google/genai SDK dependency is missing.');
+  if (!config.includes("provider: 'google-gemini'")) throw new Error('Gemini provider is not configured.');
+  if (!widget.includes('/api/gemini-chat')) throw new Error('Chatbot is not connected to Gemini route.');
+  if (!hub.includes('/api/gemini-action')) throw new Error('AI Wish is not connected to Gemini route.');
+});

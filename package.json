@@ -2,13 +2,14 @@
   "name": "unitrade-campus-marketplace",
   "version": "1.0.0",
   "private": true,
-  "description": "UniTrade static frontend with Firebase data services and Supabase Storage",
+  "description": "UniTrade campus marketplace with Firebase, Supabase Storage and Google Gemini AI",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",
-    "firebase-admin": "^13.5.0"
+    "firebase-admin": "^13.5.0",
+    "@google/genai": "^3.2.0"
   },
   "scripts": {
     "check": "node scripts/validate-source.js"

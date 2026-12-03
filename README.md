@@ -2,7 +2,7 @@
 
 **Trade Smarter. Reuse Better. Live Campus-Ready.**
 
-UniTrade is a campus-first circular marketplace by Phoenix Coders. This updated source keeps the original marketplace and service workflows and adds a reusable account/profile hub, a separate real-time chat workspace, private chat attachments, an Agent37 Q&A assistant, an allow-listed AI Wish action flow, account preferences and activity history.
+UniTrade is a campus-first circular marketplace by Phoenix Coders. This updated source keeps the original marketplace and service workflows and adds a reusable account/profile hub, a separate real-time chat workspace, private chat attachments, a Google Gemini Q&A assistant, an allow-listed AI Wish action flow, account preferences and activity history.
 
 ## Navigation and responsive UI
 
@@ -15,7 +15,7 @@ The primary navbar keeps Home, Marketplace, Looking For and Community visible. T
 - Database and real-time messaging: Cloud Firestore.
 - File storage: Supabase Storage. The public bucket stores listing/profile media; a separate private bucket stores chat attachments.
 - Hosting/API: Vercel serverless functions under `api/`.
-- AI: Agent37 through server-side API routes. The browser never receives the Agent37 API key.
+- AI: Google Gemini through the official @google/genai SDK in server-side Vercel API routes. The browser never receives the Gemini API key.
 
 The Firebase Web App and Supabase browser configuration files currently contain client-side project configuration. Verify that they point to the Firebase and Supabase projects you intend to use before deployment. Client configuration is not a substitute for Firestore rules or server-side secrets.
 
@@ -37,7 +37,7 @@ The Firebase Web App and Supabase browser configuration files currently contain 
 4. Confirm `supabase-config.js` points to the intended Supabase project. Create these Storage buckets:
    - `unitrade-media` — **public**, for marketplace photos and profile images; use a 5 MB object limit.
    - `unitrade-private` — **private**, for chat attachments; use a 15 MB object limit.
-5. Configure the Vercel server environment variables below. The full list and setup notes are in `SUPABASE_STORAGE_SETUP.md` and `AGENT37_SETUP.md`.
+5. Configure the Vercel server environment variables below. The full list and setup notes are in `SUPABASE_STORAGE_SETUP.md` and `GEMINI_SETUP.md`.
 6. Deploy to Vercel and test the flows with at least two verified test accounts belonging to the same campus.
 
 ## Vercel environment variables
@@ -49,14 +49,12 @@ The Firebase Web App and Supabase browser configuration files currently contain 
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service-role/secret key, server only |
 | `SUPABASE_BUCKET` | Public media bucket; defaults to `unitrade-media` |
 | `SUPABASE_PRIVATE_BUCKET` | Private chat bucket; defaults to `unitrade-private` |
-| `AGENT37_API_KEY` | Agent37 API key, server only |
-| `AGENT37_INSTANCE_ID` | Agent37 instance ID, or use `AGENT37_INSTANCE_URL` |
-| `AGENT37_INSTANCE_URL` | Optional HTTPS Agent37 instance origin when not using the ID |
+| `GEMINI_API_KEY` | Google Gemini API key, server only |
+| `GEMINI_MODEL` | Optional Gemini model ID (defaults to `gemini-3.8-flash`) |
 | `UNIVERSAL_APP_NAME` | Optional site name for the reusable Q&A assistant |
 | `UNIVERSAL_APP_CONTEXT` | Optional site feature/context description for the Q&A assistant |
-| `AGENT37_SYSTEM_INSTRUCTIONS` | Optional server-side custom Q&A instructions |
 
-A blank template is included in `.env.example`. Never commit the real service-account JSON, Supabase service-role key, or Agent37 API key. Do not move them into browser JavaScript.
+A blank template is included in `.env.example`. Never commit the real service-account JSON, Supabase service-role key, or Google Gemini API key. Do not move them into browser JavaScript.
 
 ## Added account and communication capabilities
 
@@ -64,7 +62,7 @@ A blank template is included in `.env.example`. Never commit the real service-ac
 - Profile privacy: email, phone and student ID remain private; directory reads are limited by Firestore rules to verified users in the same campus. The current `public` visibility value still means discoverable to verified same-campus members, not anonymously public on the internet.
 - Messaging workspace: direct and group conversations, live Firestore message updates, group create/edit/add/remove/leave operations, basic read indicators, staged attachment selection and private attachment download links.
 - Chat files: up to five files per message, 15 MB each, from an explicit MIME allowlist. Attachments are uploaded only after the user presses Send.
-- UniTrade AI: Agent37 Q&A assistant with saved account-scoped conversation history for signed-in users. Guest sessions retain only a session reference locally and are not stored as account history.
+- UniTrade AI: Google Gemini Q&A assistant with saved account-scoped conversation history for signed-in users. Guest conversations are not saved to a UniTrade account.
 - AI Wish: a separate natural-language action interpreter. It can propose only four allow-listed actions (update name, bio, profile visibility or appearance); the user must confirm before the registered local function executes.
 - Account controls: light/dark/system theme, layout, reduced motion, accessibility preferences, notification preferences, password update, verify-before-update email change, sign-out and a limited account JSON export.
 - Activity and notifications: private activity metadata, account notification list and read/delete operations. New chat notifications intentionally avoid private message contents.
@@ -75,11 +73,11 @@ A blank template is included in `.env.example`. Never commit the real service-ac
 - `universal-experience.js` — Profile, Settings, Activity, Notification, AI Conversation, Action, Group and Adapter Registry services.
 - `universal-hub.js` / `universal-hub.css` — account centre and AI Wish UI.
 - `universal-chat.js` / `universal-chat.css` — direct/group messaging workspace.
-- `agent37-widget.js` / `agent37-widget.css` — floating Q&A chatbot and saved conversation history.
+- `gemini-widget.js` / `gemini-widget.css` — floating Q&A chatbot and saved conversation history.
 - `storage-service.js` — Supabase storage adapter using Firebase identity.
 - `api/` — authenticated storage, group management and AI action endpoints.
 
-The services are currently adapted to this application's Firebase/Firestore/Supabase/Agent37 providers. Adapter registration is a foundation for portability; switching a host to Supabase Auth, PostgreSQL, S3, Socket.IO or another AI provider requires implementing and testing the corresponding adapter rather than flipping a config string alone.
+The services are currently adapted to this application's Firebase/Firestore/Supabase/Google Gemini providers. Adapter registration is a foundation for portability; switching a host to Supabase Auth, PostgreSQL, S3, Socket.IO or another AI provider requires implementing and testing the corresponding adapter rather than flipping a config string alone.
 
 ## Not represented as complete
 
@@ -90,6 +88,6 @@ This update does not claim every item in the attached master prompt is productio
 - `IMPLEMENTATION_STATUS.md` — implementation map and remaining work.
 - `UNIVERSAL_EXPERIENCE_INTEGRATION.md` — service APIs, flags and reuse boundaries.
 - `SUPABASE_STORAGE_SETUP.md` — bucket configuration and private attachment security.
-- `AGENT37_SETUP.md` — Agent37 Q&A and AI Wish configuration.
+- `GEMINI_SETUP.md` — Google Gemini Q&A and AI Wish configuration.
 - `UNIVERSAL_EXPERIENCE_TEST_REPORT.md` — reproducible checks and what has not been live-tested.
 - `UniTrade-Complete-Website-Guide.pdf` — original product handbook; this PDF has not been regenerated for the new account/chat modules.

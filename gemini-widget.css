@@ -1,0 +1,66 @@
+/* UniTrade x Google Gemini assistant */
+.gemini-launcher {
+  position: fixed; left: 22px; right: auto; bottom: 22px; z-index: 9998;
+  display: inline-flex; align-items: center; gap: 10px;
+  border: 1px solid rgba(101, 230, 255, .45); border-radius: 999px;
+  padding: 12px 17px; color: #06111d; background: linear-gradient(135deg, #7de8ff, #5d9eff);
+  box-shadow: 0 12px 38px rgba(0,0,0,.32), 0 0 24px rgba(82,205,255,.16);
+  font: 700 14px/1.2 system-ui, sans-serif; cursor: pointer;
+}
+.gemini-launcher:hover { transform: translateY(-2px); filter: brightness(1.05); }
+.gemini-launcher:focus-visible, .gemini-send:focus-visible, .gemini-close:focus-visible,
+.gemini-input:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.gemini-launcher-mark { display:grid; place-items:center; width:27px; height:27px; border-radius:50%; background:rgba(255,255,255,.55); font-size:17px; }
+.gemini-panel {
+  position: fixed; left: 22px; right: auto; bottom: 82px; z-index: 9999;
+  width: min(390px, calc(100vw - 28px)); height: min(590px, calc(100dvh - 120px));
+  display:flex; flex-direction:column; overflow:hidden;
+  border:1px solid rgba(125,232,255,.28); border-radius:20px;
+  background:#0b1322; color:#edf6ff; box-shadow:0 24px 80px rgba(0,0,0,.5);
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+.gemini-panel[hidden] { display:none; }
+.gemini-head { display:flex; align-items:center; gap:11px; padding:15px 16px; background:linear-gradient(120deg,rgba(70,185,220,.16),rgba(91,133,255,.12)); border-bottom:1px solid rgba(255,255,255,.09); }
+.gemini-avatar { display:grid; place-items:center; width:39px; height:39px; border-radius:13px; background:linear-gradient(135deg,#79eaff,#829cff); color:#07101c; font-weight:900; }
+.gemini-head-copy { min-width:0; flex:1; }
+.gemini-head-copy strong { display:block; font-size:14px; letter-spacing:.01em; }
+.gemini-head-copy small { display:block; margin-top:3px; color:#9cb0c9; font-size:11px; }
+.gemini-close { border:0; background:transparent; color:#c7d7e8; font-size:25px; line-height:1; cursor:pointer; padding:4px 7px; }
+.gemini-messages { flex:1; overflow:auto; padding:16px 13px; display:flex; flex-direction:column; gap:11px; scroll-behavior:smooth; }
+.gemini-msg { max-width:88%; white-space:pre-wrap; overflow-wrap:anywhere; border-radius:14px; padding:10px 12px; font-size:13px; line-height:1.55; }
+.gemini-msg.assistant { align-self:flex-start; background:#15243a; border:1px solid rgba(255,255,255,.06); color:#e7f2ff; border-bottom-left-radius:5px; }
+.gemini-msg.user { align-self:flex-end; background:#b2edff; color:#07111d; border-bottom-right-radius:5px; }
+.gemini-msg.status { align-self:flex-start; color:#a7bfd8; font-size:12px; padding:2px 5px; }
+.gemini-quick { display:flex; flex-wrap:wrap; gap:7px; padding:0 13px 12px; }
+.gemini-quick button { border:1px solid rgba(125,232,255,.25); border-radius:999px; padding:7px 10px; background:#101f33; color:#cdefff; font-size:11px; cursor:pointer; }
+.gemini-compose { display:flex; align-items:flex-end; gap:8px; padding:12px; border-top:1px solid rgba(255,255,255,.09); background:#0a111e; }
+.gemini-input { flex:1; min-width:0; max-height:105px; resize:none; border:1px solid rgba(159,190,221,.25); border-radius:12px; padding:11px 12px; background:#101c2d; color:#f2f7ff; font:13px/1.45 system-ui,sans-serif; }
+.gemini-input::placeholder { color:#849ab3; }
+.gemini-send { width:42px; height:42px; flex:0 0 42px; border:0; border-radius:12px; background:#7de8ff; color:#07111d; font-size:18px; font-weight:800; cursor:pointer; }
+.gemini-send:disabled { opacity:.5; cursor:wait; }
+.gemini-footnote { padding:0 13px 10px; color:#7288a3; background:#0a111e; font-size:10px; line-height:1.4; }
+@media (max-width:520px) {
+  .gemini-launcher { left:14px; right:auto; bottom:78px; padding:10px 13px; }
+  .gemini-panel { left:8px; right:auto; bottom:132px; width:calc(100vw - 16px); height:min(68dvh,590px); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .gemini-launcher:hover { transform:none; }
+  .gemini-messages { scroll-behavior:auto; }
+}
+.gemini-head-actions { display:flex; align-items:center; gap:5px; }
+.gemini-head-button { border:1px solid rgba(200,225,255,.18); border-radius:8px; padding:6px 8px; background:rgba(255,255,255,.06); color:#dcecff; cursor:pointer; font-size:10px; font-weight:750; }
+.gemini-history { display:grid; gap:7px; max-height:185px; overflow:auto; padding:10px 12px; border-bottom:1px solid rgba(255,255,255,.09); background:#0d192a; }
+.gemini-history-head { display:flex; align-items:center; justify-content:space-between; gap:8px; color:#dcecff; font-size:11px; }
+.gemini-history-head button { border:0; background:transparent; color:#ff9eaa; cursor:pointer; font-size:10px; }
+.gemini-history-list { display:grid; gap:5px; }
+.gemini-history-row { display:flex; gap:5px; min-width:0; }
+.gemini-history-open { display:grid; flex:1; min-width:0; gap:2px; border:1px solid rgba(200,225,255,.10); border-radius:8px; padding:7px 8px; background:#14243a; color:#e7f2ff; text-align:left; cursor:pointer; }
+.gemini-history-open.active { border-color:rgba(125,232,255,.55); }
+.gemini-history-open b { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:10px; }
+.gemini-history-open small { color:#8ea7c3; font-size:9px; }
+.gemini-history-delete { width:31px; flex:0 0 auto; border:1px solid rgba(255,255,255,.10); border-radius:8px; background:#1a2638; color:#e8a6af; cursor:pointer; font-size:16px; }
+.gemini-history-empty,.gemini-history-note { margin:0; color:#94a9c3; font-size:10px; line-height:1.45; }
+.gemini-head-button:focus-visible,.gemini-history button:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+@media (max-width:520px) { .gemini-head { gap:7px; padding:12px 10px; }.gemini-head-copy strong { font-size:12px; }.gemini-head-copy small { font-size:9px; }.gemini-head-actions { gap:3px; }.gemini-head-button { padding:6px; font-size:9px; }.gemini-close { padding:3px; } }
+
+.gemini-history-rename { width:31px; flex:0 0 auto; border:1px solid rgba(255,255,255,.10); border-radius:8px; background:#1a2638; color:#a9d7ef; cursor:pointer; font-size:13px; }

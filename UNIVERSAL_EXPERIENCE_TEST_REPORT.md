@@ -30,8 +30,8 @@ The local validation command completed successfully during the packaging session
 - Firebase Authentication signup, Google login, verification and password/email flows against the configured project.
 - Firestore query/index behavior and multi-user authorization using live accounts.
 - Supabase signed upload/download operations, bucket privacy settings or object cleanup.
-- Agent37 network responses, session continuity, timeouts, abuse controls or AI intent quality.
+- Google Gemini network responses, session continuity, timeouts, abuse controls or AI intent quality.
 - Two-account direct/group messaging, group admin workflows, read-receipt concurrency or mobile browser interaction.
 - Accessibility audits, screen-reader testing, browser matrix, Lighthouse/performance profiling or penetration testing.
 
-Complete the deployment setup and manual test checklists in `README.md`, `SUPABASE_STORAGE_SETUP.md` and `AGENT37_SETUP.md` before enabling the new modules for production users.
+Complete the deployment setup and manual test checklists in `README.md`, `SUPABASE_STORAGE_SETUP.md` and `GEMINI_SETUP.md` before enabling the new modules for production users.
