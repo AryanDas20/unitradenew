@@ -1,0 +1,19 @@
+# Dependencies and local tooling
+node_modules/
+.firebase/
+.vercel/
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+service-account*.json
+*-service-account*.json
+
+# Logs and temporary output
+*.log
+.DS_Store
+
+# Editor / OS files
+.vscode/
+.idea/

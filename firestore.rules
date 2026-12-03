@@ -1,0 +1,344 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userData(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data;
+    }
+
+    function verifiedCampusUser() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && userData(request.auth.uid).emailVerified == true
+        && userData(request.auth.uid).collegeKey is string
+        && userData(request.auth.uid).collegeKey.size() > 1
+        && userData(request.auth.uid).phone is string
+        && userData(request.auth.uid).phone.size() >= 8
+        && userData(request.auth.uid).studentId is string
+        && userData(request.auth.uid).studentId.size() >= 2;
+    }
+
+    function ownsNewDocument() {
+      return signedIn() && request.resource.data.ownerUid == request.auth.uid;
+    }
+
+    function ownsCurrentDocument() {
+      return signedIn() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    function sameCampus(data) {
+      return verifiedCampusUser()
+        && data.collegeKey is string
+        && data.collegeKey == userData(request.auth.uid).collegeKey;
+    }
+
+    function validListing(data) {
+      return data.title is string
+        && data.title.size() > 0
+        && data.title.size() <= 120
+        && data.description is string
+        && data.description.size() <= 2500
+        && data.price is number
+        && data.price >= 0
+        && data.mode in ['buy', 'rent', 'borrow', 'free', 'barter', 'vacation']
+        && (!('imageUrls' in data) || (data.imageUrls is list && data.imageUrls.size() <= 4))
+        && (!('imagePaths' in data) || (data.imagePaths is list && data.imagePaths.size() <= 4))
+        && (!('imageUrls' in data) || !('imagePaths' in data) || data.imageUrls.size() == data.imagePaths.size());
+    }
+
+    match /users/{uid} {
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly([
+          'id','name','email','emailVerified','photoURL','college','collegeShort','collegeKey','collegeAliases','course','department','city','year','hostel','bio','phone','phoneVerified','studentId','createdAt','updatedAt'
+        ])
+        && request.resource.data.id == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.emailVerified == request.auth.token.email_verified;
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list: if false;
+      allow update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly([
+          'id','name','email','emailVerified','photoURL','college','collegeShort','collegeKey','collegeAliases','course','department','city','year','hostel','bio','phone','phoneVerified','studentId','createdAt','updatedAt'
+        ])
+        && request.resource.data.id == uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.emailVerified == request.auth.token.email_verified
+        && request.resource.data.createdAt == resource.data.createdAt;
+      // Account deletion must be handled by a trusted cleanup workflow so public profiles,
+      // marketplace records and Storage objects cannot be orphaned by a client-only delete.
+      allow delete: if false;
+
+      match /notifications/{notificationId} {
+        allow get, list: if signedIn() && request.auth.uid == uid;
+        allow update: if signedIn()
+          && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read','readAt'])
+          && request.resource.data.read is bool;
+        allow delete: if signedIn() && request.auth.uid == uid;
+        allow create: if signedIn()
+          && uid != request.auth.uid
+          && request.resource.data.keys().hasOnly(['type','title','message','senderUid','senderName','chatId','tradeId','listingId','listingTitle','listingPrice','listingCategory','read','createdAt'])
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.title is string
+          && request.resource.data.title.size() <= 140
+          && request.resource.data.message is string
+          && request.resource.data.message.size() <= 400
+          && request.resource.data.read == false
+          && request.resource.data.createdAt is timestamp
+          && ((request.resource.data.chatId is string
+            && exists(/databases/$(database)/documents/chats/$(request.resource.data.chatId))
+            && request.auth.uid in get(/databases/$(database)/documents/chats/$(request.resource.data.chatId)).data.participants
+            && uid in get(/databases/$(database)/documents/chats/$(request.resource.data.chatId)).data.participants)
+          || (request.resource.data.tradeId is string
+            && exists(/databases/$(database)/documents/trades/$(request.resource.data.tradeId))
+            && request.auth.uid in [get(/databases/$(database)/documents/trades/$(request.resource.data.tradeId)).data.senderUid,
+                                    get(/databases/$(database)/documents/trades/$(request.resource.data.tradeId)).data.recipientUid]
+            && uid in [get(/databases/$(database)/documents/trades/$(request.resource.data.tradeId)).data.senderUid,
+                       get(/databases/$(database)/documents/trades/$(request.resource.data.tradeId)).data.recipientUid]));
+      }
+    }
+
+    // Searchable campus profile. Phone, email and registration number remain private.
+    match /publicProfiles/{uid} {
+      allow get, list: if verifiedCampusUser()
+        && resource.data.collegeKey is string
+        && resource.data.collegeKey == userData(request.auth.uid).collegeKey;
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uid','accountActive','lastSeenAt','name','college','collegeShort','collegeKey','collegeAliases','course','department','year','hostel','city','bio','photoURL'])
+        && request.resource.data.uid == uid
+        && request.resource.data.accountActive == true
+        && request.resource.data.college is string
+        && request.resource.data.collegeKey is string
+        && request.resource.data.name is string
+        && request.resource.data.name == userData(uid).name
+        && request.resource.data.college == userData(uid).college
+        && request.resource.data.collegeKey == userData(uid).collegeKey
+        && request.resource.data.course == userData(uid).course
+        && request.resource.data.year == userData(uid).year
+        && userData(uid).phone is string
+        && userData(uid).phone.size() >= 8
+        && userData(uid).studentId is string
+        && userData(uid).studentId.size() >= 2;
+      allow delete: if false;
+    }
+
+    match /chats/{chatId} {
+      allow create: if verifiedCampusUser()
+        && request.resource.data.keys().hasOnly(['participants','participantNames','collegeKey','listingId','listingTitle','updatedAt'])
+        && request.resource.data.participants is list
+        && request.resource.data.participants.size() == 2
+        && request.auth.uid in request.resource.data.participants
+        && request.resource.data.participants[0] != request.resource.data.participants[1]
+        && request.resource.data.participantNames is map
+        && request.resource.data.participantNames.keys().hasAll(request.resource.data.participants)
+        && request.resource.data.participantNames.keys().hasOnly(request.resource.data.participants)
+        && request.resource.data.participantNames[request.resource.data.participants[0]] is string
+        && request.resource.data.participantNames[request.resource.data.participants[1]] is string
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.collegeKey is string
+        && request.resource.data.collegeKey == userData(request.auth.uid).collegeKey
+        && userData(request.resource.data.participants[0]).collegeKey == request.resource.data.collegeKey
+        && userData(request.resource.data.participants[1]).collegeKey == request.resource.data.collegeKey
+        && userData(request.resource.data.participants[0]).emailVerified == true
+        && userData(request.resource.data.participants[1]).emailVerified == true;
+      allow get, list: if signedIn() && request.auth.uid in resource.data.participants;
+      allow update: if signedIn()
+        && request.auth.uid in resource.data.participants
+        && request.resource.data.participants == resource.data.participants
+        && request.resource.data.participants.size() == 2
+        && request.resource.data.participants[0] != request.resource.data.participants[1]
+        && request.resource.data.collegeKey == resource.data.collegeKey
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['listingId','listingTitle','lastMessage','updatedAt'])
+        && (!('listingId' in request.resource.data) || request.resource.data.listingId == null || request.resource.data.listingId is string)
+        && (!('listingTitle' in request.resource.data) || request.resource.data.listingTitle == null || request.resource.data.listingTitle is string)
+        && (!('lastMessage' in request.resource.data) || (request.resource.data.lastMessage is string && request.resource.data.lastMessage.size() <= 120))
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if false;
+      match /messages/{messageId} {
+        allow read: if signedIn() && request.auth.uid in
+          get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
+        allow create: if verifiedCampusUser()
+          && request.resource.data.keys().hasOnly(['senderUid','senderName','text','createdAt'])
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.senderName is string
+          && request.resource.data.senderName.size() <= 80
+          && request.resource.data.createdAt is timestamp
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 2000
+          && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
+        allow update: if signedIn()
+          && resource.data.senderUid == request.auth.uid
+          && request.resource.data.senderUid == resource.data.senderUid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','edited','editedAt'])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 2000;
+        allow delete: if signedIn() && resource.data.senderUid == request.auth.uid;
+      }
+    }
+
+    match /listings/{listingId} {
+      allow get, list: if signedIn()
+        && resource.data.status == 'active'
+        && sameCampus(resource.data);
+      allow create: if verifiedCampusUser()
+        && ownsNewDocument()
+        && validListing(request.resource.data)
+        && request.resource.data.status == 'active'
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp
+        && request.resource.data.keys().hasOnly(['title','price','originalPrice','category','mode','condition','hostel','distance','description','seller','sellerInitials','college','collegeShort','collegeKey','created','availability','legacy','impactWeight','art','artTone','tags','imageUrls','imagePaths','ownerUid','status','sellerDisplayName','hostelLabel','createdAt','updatedAt'])
+        && sameCampus(request.resource.data);
+      allow update: if verifiedCampusUser()
+        && ownsCurrentDocument()
+        && request.resource.data.keys().hasOnly(['title','price','originalPrice','category','mode','condition','hostel','distance','description','seller','sellerInitials','college','collegeShort','collegeKey','created','availability','legacy','impactWeight','art','artTone','tags','imageUrls','imagePaths','ownerUid','status','sellerDisplayName','hostelLabel','createdAt','updatedAt'])
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.collegeKey == resource.data.collegeKey
+        && request.resource.data.status in ['active','sold','unavailable','reserved']
+        && request.resource.data.updatedAt is timestamp
+        && validListing(request.resource.data);
+      allow delete: if ownsCurrentDocument();
+    }
+
+    match /requests/{requestId} {
+      allow get, list: if resource.data.status == 'open' && sameCampus(resource.data);
+      allow create: if verifiedCampusUser()
+        && ownsNewDocument()
+        && sameCampus(request.resource.data)
+        && request.resource.data.keys().hasOnly(['item','budget','date','hostel','preference','description','author','ownerName','status','ownerUid','collegeKey','createdAt','updatedAt'])
+        && request.resource.data.item is string
+        && request.resource.data.item.size() > 0
+        && request.resource.data.item.size() <= 120
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 1500
+        && request.resource.data.budget is number
+        && request.resource.data.budget >= 0
+        && request.resource.data.status == 'open';
+      allow update: if verifiedCampusUser()
+        && ownsCurrentDocument()
+        && request.resource.data.keys().hasOnly(['item','budget','date','hostel','preference','description','author','ownerName','status','ownerUid','collegeKey','createdAt','updatedAt'])
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.collegeKey == resource.data.collegeKey
+        && request.resource.data.status in ['open','fulfilled','cancelled'];
+      allow delete: if ownsCurrentDocument();
+    }
+
+    match /lostFound/{reportId} {
+      allow get, list: if resource.data.status == 'open' && sameCampus(resource.data);
+      allow create: if verifiedCampusUser()
+        && ownsNewDocument()
+        && sameCampus(request.resource.data)
+        && request.resource.data.keys().hasOnly(['type','description','color','location','date','category','author','status','ownerUid','collegeKey','createdAt','updatedAt'])
+        && request.resource.data.description is string
+        && request.resource.data.description.size() > 0
+        && request.resource.data.description.size() <= 240
+        && request.resource.data.location is string
+        && request.resource.data.location.size() <= 160
+        && request.resource.data.color is string
+        && request.resource.data.color.size() <= 80
+        && request.resource.data.category is string
+        && request.resource.data.category.size() <= 80
+        && request.resource.data.type in ['lost','found']
+        && request.resource.data.status == 'open';
+      allow update: if verifiedCampusUser()
+        && ownsCurrentDocument()
+        && request.resource.data.keys().hasOnly(['type','description','color','location','date','category','author','status','ownerUid','collegeKey','createdAt','updatedAt'])
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.collegeKey == resource.data.collegeKey
+        && request.resource.data.status in ['open','resolved','closed'];
+      allow delete: if ownsCurrentDocument();
+    }
+
+    match /vaultItems/{resourceId} {
+      allow get, list: if verifiedCampusUser()
+        && sameCampus(resource.data)
+        && resource.data.status == 'active'
+        && resource.data.access == 'free';
+      allow create: if verifiedCampusUser()
+        && ownsNewDocument()
+        && sameCampus(request.resource.data)
+        && request.resource.data.keys().hasOnly(['title','subject','semester','access','note','author','status','ownerUid','collegeKey','createdAt','updatedAt'])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 160
+        && request.resource.data.subject is string
+        && request.resource.data.subject.size() <= 100
+        && request.resource.data.semester is string
+        && request.resource.data.semester.size() <= 40
+        && request.resource.data.note is string
+        && request.resource.data.note.size() <= 2000
+        && request.resource.data.access == 'free'
+        && request.resource.data.status == 'active';
+      allow update: if verifiedCampusUser()
+        && ownsCurrentDocument()
+        && request.resource.data.keys().hasOnly(['title','subject','semester','access','note','author','status','ownerUid','collegeKey','createdAt','updatedAt'])
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.collegeKey == resource.data.collegeKey
+        && request.resource.data.access == 'free'
+        && request.resource.data.status in ['active','unavailable'];
+      allow delete: if ownsCurrentDocument();
+    }
+
+    match /trades/{tradeId} {
+      allow get, list: if signedIn() &&
+        (resource.data.senderUid == request.auth.uid || resource.data.recipientUid == request.auth.uid);
+      allow create: if verifiedCampusUser()
+        && request.resource.data.keys().hasOnly(['senderUid','recipientUid','mineListingId','targetListingId','mineTitle','targetTitle','message','status','collegeKey','date','createdAt','updatedAt'])
+        && request.resource.data.senderUid == request.auth.uid
+        && request.resource.data.recipientUid is string
+        && request.resource.data.recipientUid != request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.collegeKey == userData(request.auth.uid).collegeKey
+        && request.resource.data.mineListingId is string
+        && request.resource.data.targetListingId is string
+        && request.resource.data.mineTitle is string
+        && request.resource.data.mineTitle.size() <= 120
+        && request.resource.data.targetTitle is string
+        && request.resource.data.targetTitle.size() <= 120
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 500
+        && exists(/databases/$(database)/documents/listings/$(request.resource.data.mineListingId))
+        && exists(/databases/$(database)/documents/listings/$(request.resource.data.targetListingId))
+        && get(/databases/$(database)/documents/listings/$(request.resource.data.mineListingId)).data.ownerUid == request.auth.uid
+        && get(/databases/$(database)/documents/listings/$(request.resource.data.targetListingId)).data.ownerUid == request.resource.data.recipientUid
+        && get(/databases/$(database)/documents/listings/$(request.resource.data.mineListingId)).data.status == 'active'
+        && get(/databases/$(database)/documents/listings/$(request.resource.data.targetListingId)).data.status == 'active'
+        && get(/databases/$(database)/documents/listings/$(request.resource.data.mineListingId)).data.collegeKey == request.resource.data.collegeKey
+        && get(/databases/$(database)/documents/listings/$(request.resource.data.targetListingId)).data.collegeKey == request.resource.data.collegeKey;
+      allow update: if signedIn()
+        && request.resource.data.senderUid == resource.data.senderUid
+        && request.resource.data.recipientUid == resource.data.recipientUid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+        && ((request.auth.uid == resource.data.recipientUid && request.resource.data.status in ['accepted','declined'])
+          || (request.auth.uid == resource.data.senderUid && request.resource.data.status == 'cancelled'));
+      allow delete: if false;
+    }
+
+    match /reports/{reportId} {
+      allow create: if verifiedCampusUser()
+        && request.resource.data.keys().hasOnly(['reporterUid','reason','notes','listingId','status','createdAt'])
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() > 0
+        && request.resource.data.reason.size() <= 120
+        && request.resource.data.notes is string
+        && request.resource.data.notes.size() <= 2000
+        && request.resource.data.status == 'new';
+      allow get, list: if signedIn() && resource.data.reporterUid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Deny every collection not explicitly covered above. Administrative moderation must use a trusted backend.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
