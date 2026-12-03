@@ -56,7 +56,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly([
           'id','name','email','emailVerified','photoURL','college','collegeShort','collegeKey','collegeAliases','course','department','city','year','hostel','bio','phone','phoneVerified','studentId','createdAt','updatedAt'
         ])
-        && request.resource.data.id == uid
+        && (!('id' in request.resource.data) || request.resource.data.id == uid)
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.emailVerified == request.auth.token.email_verified;
       allow get: if signedIn() && request.auth.uid == uid;
@@ -66,13 +66,41 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly([
           'id','name','email','emailVerified','photoURL','college','collegeShort','collegeKey','collegeAliases','course','department','city','year','hostel','bio','phone','phoneVerified','studentId','createdAt','updatedAt'
         ])
-        && request.resource.data.id == uid
+        && (!('id' in request.resource.data) || request.resource.data.id == uid)
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.emailVerified == request.auth.token.email_verified
         && request.resource.data.createdAt == resource.data.createdAt;
       // Account deletion must be handled by a trusted cleanup workflow so public profiles,
       // marketplace records and Storage objects cannot be orphaned by a client-only delete.
       allow delete: if false;
+
+      // Per-user preferences are private and can only be read or changed by their owner.
+      match /settings/{settingId} {
+        allow get, list: if signedIn() && request.auth.uid == uid;
+        allow create, update: if signedIn()
+          && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['appearance','communication','privacy','accessibility','updatedAt'])
+          && request.resource.data.updatedAt is timestamp;
+        allow delete: if signedIn() && request.auth.uid == uid;
+      }
+
+      // Activity entries are private metadata. Clients may create their own entries,
+      // but cannot rewrite or delete the audit trail after creation.
+      match /activity/{activityId} {
+        allow get, list: if signedIn() && request.auth.uid == uid;
+        allow create: if signedIn()
+          && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['type','label','module','createdAt','metadata'])
+          && request.resource.data.type is string
+          && request.resource.data.type.size() <= 60
+          && request.resource.data.label is string
+          && request.resource.data.label.size() <= 160
+          && request.resource.data.module is string
+          && request.resource.data.module.size() <= 60
+          && request.resource.data.createdAt is timestamp
+          && (!('metadata' in request.resource.data) || request.resource.data.metadata is map);
+        allow update, delete: if false;
+      }
 
       match /notifications/{notificationId} {
         allow get, list: if signedIn() && request.auth.uid == uid;

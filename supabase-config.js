@@ -5,8 +5,8 @@
  */
 (function () {
   const config = window.UNITRADE_SUPABASE_CONFIG || {
-    url: 'https://ktkuobvvbmwyxxjnkogh.supabase.co',
-    anonKey: 'sb_publishable_XRKrsHlObrzFg_zu0QO3KA_Z_oVGkkq',
+    url: 'https://YOUR_SUPABASE_PROJECT_REF.supabase.co',
+    anonKey: 'YOUR_SUPABASE_ANON_OR_PUBLISHABLE_KEY',
     bucket: 'unitrade-media'
   };
   const invalid = value => !value || /YOUR_SUPABASE|REPLACE_WITH/i.test(String(value));

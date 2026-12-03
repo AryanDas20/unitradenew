@@ -185,3 +185,18 @@ The updated application reads account-scoped local keys. Existing local records 
 ## 8. Product architecture boundary
 
 UniTrade-specific services remain separate from reusable experience infrastructure. Marketplace operations can open a direct chat, and campus workflows can emit notifications, but the profile, chat, settings, storage and AI infrastructure should not embed marketplace categories or listing rules into their core APIs.
+
+
+## 6. Universal Website Experience integration (new foundation)
+
+The repository now includes `universal-config.js` and `universal-experience.js`, loaded after the existing UniTrade social module. This adds a domain-neutral configuration surface and owner-scoped Firestore service APIs for private profile reads/updates, persistent preferences, private activity metadata, and notification list/read operations. Existing UniTrade UI, brand, marketplace logic, Firebase Auth, Firestore and Supabase Storage adapters remain in place.
+
+The Firestore `/users/{uid}` rule was corrected to match the actual `saveProfile()` payload: `updatedAt` is now allowed, and `id` is optional (if present, it must equal the authenticated UID). Private `/settings/{settingId}` and `/activity/{activityId}` subcollections have owner-only rules. This addresses the observed schema/rules mismatch, but the rules still must be published to the same Firebase project used by the deployed Vercel app.
+
+### Current universal module status
+
+- **Enabled foundation:** configurable feature flags; existing account/profile flow; direct two-person text chat; existing floating Agent37 chatbot; existing notification stream; persistent private preference and activity service APIs; Supabase image storage adapter.
+- **Disabled / not yet complete:** group messaging, chat file attachments, AI action execution, user connections, admin console, push/email delivery, full profile banner/cropping/public-share experience, full activity UI/export, multi-provider adapters, complete account deletion/data export, and full session management. Feature flags remain false for these incomplete modules.
+- **Security note:** privacy and role checks must be enforced in rules/server APIs for every new module. The new activity API intentionally avoids recording private message bodies or sensitive identifiers.
+
+No live Firebase rules deployment, Vercel deployment, or end-to-end browser test is claimed by this source package.
