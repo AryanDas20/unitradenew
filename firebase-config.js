@@ -6,11 +6,13 @@
  */
 (function () {
   const firebaseConfig = window.UNITRADE_FIREBASE_CONFIG || {
-    apiKey: "REPLACE_WITH_FIREBASE_WEB_API_KEY",
-    authDomain: "REPLACE_WITH_PROJECT_ID.firebaseapp.com",
-    projectId: "REPLACE_WITH_PROJECT_ID",
-    messagingSenderId: "REPLACE_WITH_MESSAGING_SENDER_ID",
-    appId: "REPLACE_WITH_FIREBASE_APP_ID"
+   apiKey: "AIzaSyAkRpSfsPMD0L5dFbX0YlC2t7L1h3pmXss",
+  authDomain: "unitradenew.firebaseapp.com",
+  projectId: "unitradenew",
+  storageBucket: "unitradenew.firebasestorage.app",
+  messagingSenderId: "918131434361",
+  appId: "1:918131434361:web:b3276a712c3111d14245a8",
+  measurementId: "G-67QPCQ89MS"
   };
 
   const required = ['apiKey', 'authDomain', 'projectId', 'appId'];
