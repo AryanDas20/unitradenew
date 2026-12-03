@@ -47,14 +47,17 @@
         <a href="#marketplace" data-route="marketplace">Marketplace</a>
         <a href="#requests" data-route="requests">Looking For</a>
         <a href="#community" data-route="community">Community</a>
-        <a href="#services" data-route="services">Services</a>
-        <a href="#impact" data-route="impact">Impact</a>
-        <a href="#safety" data-route="safety">Safety</a>
-        <a href="#about" data-route="about">About</a>
-        <a href="#guide" data-route="guide">Guide</a>
+        <div class="nav-more-wrap">
+          <button class="nav-more-btn" id="navMoreBtn" type="button" aria-expanded="false" aria-controls="navMorePanel">More <span aria-hidden="true">⌄</span></button>
+          <div class="nav-more-panel" id="navMorePanel" hidden>
+            <div class="nav-more-heading"><b>Explore UniTrade</b><small>All services and campus tools in one place</small></div>
+            <div class="nav-more-links" id="navMoreLinks"></div>
+          </div>
+        </div>
       </nav>
 
       <div class="nav-actions">
+        <button class="nav-message-btn" id="navMessagesBtn" type="button" aria-label="Open messages" aria-haspopup="dialog" title="Messages" hidden><span aria-hidden="true">✉</span><span class="nav-message-label">Messages</span></button>
         <button class="icon-btn" id="themeBtn" aria-label="Toggle appearance" title="Toggle appearance"><span id="themeIcon">◐</span></button>
         <button class="icon-btn notification-btn" id="notificationsBtn" aria-label="Open notifications" title="Notifications"><span>◔</span><b class="badge-count hidden" id="notificationCount">0</b></button>
         <span class="nav-user-name" id="navUserName">Guest</span>
@@ -63,26 +66,12 @@
           <button class="btn btn-primary nav-auth-btn" id="navSignUpBtn">Create account</button>
         </div>
         <button class="avatar-btn" id="profileBtn" aria-label="Open profile">GU</button>
-        <button class="menu-btn" id="mobileMenuBtn" aria-label="Open navigation" aria-expanded="false">☰</button>
-      </div>
-    </div>
-
-    <div class="feature-rail" aria-label="Quick feature navigation">
-      <div class="container feature-rail-inner">
-        <span class="rail-label">Quick access</span>
-        <a href="#rent" data-route="rent"><span class="rail-icon">↗</span> Rent & Borrow</a>
-        <a href="#barter" data-route="barter"><span class="rail-icon">⇄</span> Barter</a>
-        <a href="#fair-price" data-route="fair-price"><span class="rail-icon">◇</span> Fair Price</a>
-        <a href="#lost-found" data-route="lost-found"><span class="rail-icon">⌕</span> Lost & Found</a>
-        <a href="#starter-kits" data-route="starter-kits"><span class="rail-icon">▦</span> Starter Kits</a>
-        <a href="#fire-sale" data-route="fire-sale"><span class="rail-icon">✦</span> Fire Sale</a>
-        <a href="#vault" data-route="vault"><span class="rail-icon">▣</span> Digital Vault</a>
-        <a href="#guide" data-route="guide"><span class="rail-icon">▤</span> Product Guide</a>
+        <button class="menu-btn" id="mobileMenuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="mobileNav">☰</button>
       </div>
     </div>
 
     <div class="mobile-nav" id="mobileNav" hidden>
-      <div class="mobile-nav-head"><span>Navigate UniTrade</span><button class="icon-btn" id="mobileNavClose">×</button></div>
+      <div class="mobile-nav-head"><span>Navigate UniTrade</span><button class="icon-btn" id="mobileNavClose" aria-label="Close navigation">×</button></div>
       <div class="mobile-nav-links" id="mobileNavLinks"></div>
     </div>
   </header>

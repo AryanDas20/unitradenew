@@ -4,6 +4,10 @@
 
 UniTrade is a campus-first circular marketplace by Phoenix Coders. This updated source keeps the original marketplace and service workflows and adds a reusable account/profile hub, a separate real-time chat workspace, private chat attachments, an Agent37 Q&A assistant, an allow-listed AI Wish action flow, account preferences and activity history.
 
+## Navigation and responsive UI
+
+The primary navbar keeps Home, Marketplace, Looking For and Community visible. The **More** control expands the remaining UniTrade pages and tools, while mobile uses a single expandable navigation panel. Messages is exposed through one navbar button only; the separate floating chat launcher and duplicate account-hub shortcut are intentionally removed. The navbar and chat workspace include mobile sizing and safe-area adjustments.
+
 ## Technology
 
 - Frontend: HTML, CSS and vanilla JavaScript (no React/Vite migration).

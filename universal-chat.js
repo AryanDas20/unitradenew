@@ -54,12 +54,6 @@
         <section class="uct-details" id="uctDetails" hidden role="dialog" aria-modal="true" aria-labelledby="uctDetailsTitle"><button class="uct-icon uct-details-close" id="uctDetailsClose" aria-label="Close details">×</button><div id="uctDetailsContent"></div></section>
       </section>`;
     document.body.append(root);
-    const launch = document.createElement('button');
-    launch.type = 'button'; launch.id = 'uctLaunch'; launch.className = 'uct-launch'; launch.textContent = 'Chat workspace';
-    launch.setAttribute('aria-haspopup', 'dialog');
-    document.body.append(launch);
-
-    launch.addEventListener('click', openWorkspace);
     $('#uctClose').onclick = closeWorkspace;
     $('#uctSearch').addEventListener('input', e => { chatSearchTerm = e.target.value.trim().toLowerCase(); renderConversationList(); });
     $('#uctNewDirect').onclick = openPeople;
@@ -326,6 +320,8 @@
     } catch (error) { toast('Group update failed', error.message, 'error'); }
   }
 
+  function setMessagesNavVisibility(visible) { const button=$('#navMessagesBtn'); if(button) button.hidden=!visible; }
+
   function init() {
     if (!window.unitradeFirebaseReady || !window.unitradeAuth || !window.unitradeDb) return;
     auth=window.unitradeAuth; db=window.unitradeDb;
@@ -333,14 +329,14 @@
       if (stopChats) { stopChats(); stopChats=null; }
       if (stopMessages) { stopMessages(); stopMessages=null; }
       me=user; profile={}; conversations=[]; communicationPrefs={};
-      $('#uctLaunch').hidden=!user;
+      setMessagesNavVisibility(false);
       if (!user) { if (!$('#uctOverlay').hidden) closeWorkspace(); return; }
       try {
         const snap=await db.collection('users').doc(user.uid).get();
         profile=snap.exists?snap.data():{};
         try { const prefs=await db.collection('users').doc(user.uid).collection('settings').doc('preferences').get(); communicationPrefs=prefs.exists?(prefs.data().communication||{}):{}; } catch (_) { communicationPrefs={}; }
         if (!profile.collegeKey && profile.college) profile.collegeKey=profile.college.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-        if (user.emailVerified && profile.collegeKey) $('#uctLaunch').hidden=false;
+        setMessagesNavVisibility(Boolean(user.emailVerified && profile.collegeKey));
       } catch (error) { console.warn('Chat workspace profile load failed', error); }
     });
     window.addEventListener('unitrade:profile-updated', async () => {
@@ -349,7 +345,7 @@
         const snap=await db.collection('users').doc(me.uid).get();
         profile=snap.exists?snap.data():{};
         if (!profile.collegeKey && profile.college) profile.collegeKey=profile.college.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-        $('#uctLaunch').hidden=!(me.emailVerified && profile.collegeKey);
+        setMessagesNavVisibility(Boolean(me.emailVerified && profile.collegeKey));
       } catch (error) { console.warn('Chat profile refresh failed', error); }
     });
   }

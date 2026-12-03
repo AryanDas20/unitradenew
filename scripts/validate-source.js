@@ -49,6 +49,17 @@ check('New modules are loaded by index.html', () => {
   }
 });
 
+check('Navbar has one expandable More menu and one Messages control', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const script = fs.readFileSync(path.join(root, 'script.js'), 'utf8');
+  const chat = fs.readFileSync(path.join(root, 'universal-chat.js'), 'utf8');
+  if ((html.match(/id="navMessagesBtn"/g) || []).length !== 1) throw new Error('Expected exactly one Messages button in the navbar.');
+  if (!html.includes('id="navMoreBtn"') || !html.includes('id="navMorePanel"') || !html.includes('id="navMoreLinks"')) throw new Error('Expandable More navigation is incomplete.');
+  if (!script.includes('closeMoreMenu()') || !script.includes('aria-expanded')) throw new Error('More menu state handling is missing.');
+  if (chat.includes('uctLaunch') || chat.includes('uct-launch')) throw new Error('The duplicate floating chat launcher must not be present.');
+  if (html.includes('feature-rail')) throw new Error('The second always-visible quick-access navigation rail should be removed.');
+});
+
 check('Expected feature flags are enabled', () => {
   const config = fs.readFileSync(path.join(root, 'universal-config.js'), 'utf8');
   for (const flag of ['profile: true', 'profilePrivacy: true', 'directMessaging: true', 'groupMessaging: true', 'attachments: true', 'aiChatbot: true', 'aiActions: true', 'aiHistory: true', 'notifications: true', 'settings: true', 'activityHistory: true']) {

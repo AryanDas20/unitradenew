@@ -1,6 +1,4 @@
 /* Direct/group messaging workspace. */
-.uct-launch { position:fixed; right:22px; bottom:22px; z-index:9997; border:1px solid rgba(157,124,255,.45); border-radius:999px; padding:12px 17px; color:#fff; background:linear-gradient(135deg,#7855dc,#4f9be8); box-shadow:0 12px 38px rgba(0,0,0,.3); cursor:pointer; font-size:13px; font-weight:800; }
-.uct-launch:hover { filter:brightness(1.08); }
 .uct-overlay { position:fixed; inset:0; z-index:10000; display:grid; place-items:center; padding:18px; background:rgba(3,7,15,.76); backdrop-filter:blur(9px); }
 .uct-overlay[hidden],.uct-details[hidden] { display:none; }
 .uct-shell { display:grid; grid-template-columns:330px minmax(0,1fr); width:min(1120px,100%); height:min(790px,calc(100dvh - 36px)); overflow:hidden; border:1px solid var(--line-strong); border-radius:22px; background:var(--surface-strong); color:var(--text); box-shadow:var(--shadow); }
@@ -70,6 +68,23 @@
 @media (max-width:760px) {
   .uct-overlay { padding:0; }.uct-shell { width:100%; height:100dvh; max-height:100dvh; border:0; border-radius:0; grid-template-columns:minmax(0,1fr); }
   .uct-sidebar { grid-column:1; grid-row:1; border-right:0; }.uct-main { display:none; }.uct-sidebar.mobile-hidden { display:none; }.uct-main.mobile-active { display:flex; grid-column:1; grid-row:1; }
-  .uct-back-mobile { display:inline-grid; place-items:center; }.uct-launch { right:14px; bottom:78px; padding:10px 13px; }.uct-message { max-width:88%; }
+  .uct-back-mobile { display:inline-grid; place-items:center; }.uct-message { max-width:88%; }
 }
-@media (prefers-reduced-motion:reduce) { .uct-launch:hover { transform:none; } }
+
+/* Small-screen chat comfort and safe-area handling. */
+.uct-composer { padding-bottom:calc(12px + env(safe-area-inset-bottom)); }
+.uct-message,.uct-attachment-card,.uct-staged-item { min-width:0; }
+.uct-message p { overflow-wrap:anywhere; }
+@media (max-width:760px) {
+  .uct-overlay { padding:0; }
+  .uct-shell { height:100dvh; min-height:100dvh; }
+  .uct-sidebar-head { padding:calc(14px + env(safe-area-inset-top)) 14px 12px; }
+  .uct-chat-head { min-height:65px; padding:10px 12px; gap:8px; }
+  .uct-chat-title b { font-size:12px; }
+  .uct-chat-title small { font-size:9px; }
+  .uct-messages { padding:13px 11px; gap:9px; }
+  .uct-message { max-width:90%; }
+  .uct-composer { gap:6px; padding:9px; }
+  .uct-composer textarea { font-size:16px; }
+  .uct-send { min-width:58px; padding:0 10px; }
+}
