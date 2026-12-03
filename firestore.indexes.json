@@ -5,7 +5,8 @@
     {"collectionGroup":"lostFound","queryScope":"COLLECTION","fields":[{"fieldPath":"status","order":"ASCENDING"},{"fieldPath":"collegeKey","order":"ASCENDING"}]},
     {"collectionGroup":"vaultItems","queryScope":"COLLECTION","fields":[{"fieldPath":"status","order":"ASCENDING"},{"fieldPath":"collegeKey","order":"ASCENDING"},{"fieldPath":"access","order":"ASCENDING"}]},
     {"collectionGroup":"trades","queryScope":"COLLECTION","fields":[{"fieldPath":"senderUid","order":"ASCENDING"},{"fieldPath":"createdAt","order":"DESCENDING"}]},
-    {"collectionGroup":"trades","queryScope":"COLLECTION","fields":[{"fieldPath":"recipientUid","order":"ASCENDING"},{"fieldPath":"createdAt","order":"DESCENDING"}]}
+    {"collectionGroup":"trades","queryScope":"COLLECTION","fields":[{"fieldPath":"recipientUid","order":"ASCENDING"},{"fieldPath":"createdAt","order":"DESCENDING"}]},
+    {"collectionGroup":"publicProfiles","queryScope":"COLLECTION","fields":[{"fieldPath":"collegeKey","order":"ASCENDING"},{"fieldPath":"profileVisibility","order":"ASCENDING"}]}
   ],
   "fieldOverrides": []
 }

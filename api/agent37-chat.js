@@ -31,17 +31,25 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: "AGENT37_INSTANCE_URL must be a valid HTTPS instance origin." });
   }
 
-  const uniTradeContext = [
-    "You are UniTrade AI, a helpful campus circular-marketplace assistant for UniTrade.",
-    "Help students understand marketplace listings, buying, selling, renting, borrowing, barter, looking-for requests, starter kits, fair-price estimates, lost-and-found, community, digital resources, safety, and how to use the website.",
-    "Be concise, practical, welcoming, and honest. Never claim you can see live listings, user accounts, payment status, or private information unless the user provides it in this conversation.",
-    "Do not invent available listings, prices, user identities, verified campuses, or transaction outcomes. Encourage users to verify item condition, ownership, prices, and handover arrangements in person.",
-    "Do not ask for passwords, one-time codes, payment PINs, or sensitive financial information. Do not promise that a transaction is risk-free.",
-    "If asked to perform an action on the website (such as publishing a listing), explain the steps; do not claim to have performed it.",
-    "User message: "
+  const defaultAppName = "UniTrade";
+  const defaultAppContext = [
+    "A campus-first circular marketplace where students discover and list items, create looking-for requests, arrange barter, browse Lost & Found, use campus service tools, and communicate with other verified campus members.",
+    "The assistant does not have access to private user records, live inventory, payments or transaction status."
   ].join(" ");
-
-  const payload = { input: `${uniTradeContext}${message}` };
+  const appName = String(process.env.UNIVERSAL_APP_NAME || defaultAppName).trim().slice(0, 100) || defaultAppName;
+  const appContext = String(process.env.UNIVERSAL_APP_CONTEXT || defaultAppContext).trim().slice(0, 5000);
+  const systemInstructions = String(process.env.AGENT37_SYSTEM_INSTRUCTIONS || [
+    `You are ${appName} AI, a helpful guide to the current website.`,
+    "Use the configured application context to answer questions about site features and navigation.",
+    "Be concise, practical, welcoming and honest. Do not claim access to live records, private user data, payment status or hidden account information.",
+    "Do not invent listings, prices, user identities, verification status or transaction outcomes.",
+    "Never ask for passwords, one-time codes, payment PINs or sensitive financial information.",
+    "If asked to perform an action, explain the steps or direct the user to the approved action assistant; never claim to have changed data."
+  ].join(" ")).trim().slice(0, 8000);
+  const payload = { input: `${systemInstructions}
+Application name: ${appName}
+Application context: ${appContext}
+User message: ${message}` };
   if (sessionId) payload.session_id = sessionId;
 
   const controller = new AbortController();

@@ -47,3 +47,20 @@
   .a37-launcher:hover { transform:none; }
   .a37-messages { scroll-behavior:auto; }
 }
+.a37-head-actions { display:flex; align-items:center; gap:5px; }
+.a37-head-button { border:1px solid rgba(200,225,255,.18); border-radius:8px; padding:6px 8px; background:rgba(255,255,255,.06); color:#dcecff; cursor:pointer; font-size:10px; font-weight:750; }
+.a37-history { display:grid; gap:7px; max-height:185px; overflow:auto; padding:10px 12px; border-bottom:1px solid rgba(255,255,255,.09); background:#0d192a; }
+.a37-history-head { display:flex; align-items:center; justify-content:space-between; gap:8px; color:#dcecff; font-size:11px; }
+.a37-history-head button { border:0; background:transparent; color:#ff9eaa; cursor:pointer; font-size:10px; }
+.a37-history-list { display:grid; gap:5px; }
+.a37-history-row { display:flex; gap:5px; min-width:0; }
+.a37-history-open { display:grid; flex:1; min-width:0; gap:2px; border:1px solid rgba(200,225,255,.10); border-radius:8px; padding:7px 8px; background:#14243a; color:#e7f2ff; text-align:left; cursor:pointer; }
+.a37-history-open.active { border-color:rgba(125,232,255,.55); }
+.a37-history-open b { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:10px; }
+.a37-history-open small { color:#8ea7c3; font-size:9px; }
+.a37-history-delete { width:31px; flex:0 0 auto; border:1px solid rgba(255,255,255,.10); border-radius:8px; background:#1a2638; color:#e8a6af; cursor:pointer; font-size:16px; }
+.a37-history-empty,.a37-history-note { margin:0; color:#94a9c3; font-size:10px; line-height:1.45; }
+.a37-head-button:focus-visible,.a37-history button:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+@media (max-width:520px) { .a37-head { gap:7px; padding:12px 10px; }.a37-head-copy strong { font-size:12px; }.a37-head-copy small { font-size:9px; }.a37-head-actions { gap:3px; }.a37-head-button { padding:6px; font-size:9px; }.a37-close { padding:3px; } }
+
+.a37-history-rename { width:31px; flex:0 0 auto; border:1px solid rgba(255,255,255,.10); border-radius:8px; background:#1a2638; color:#a9d7ef; cursor:pointer; font-size:13px; }

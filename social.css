@@ -23,3 +23,8 @@
 #verifyEmailBtn:disabled{opacity:.6;cursor:wait}
 #profileSaveHelp{display:block;line-height:1.55;overflow-wrap:anywhere}
 @media(max-width:600px){.profile-setup{padding:10px;place-items:center}.profile-setup form{padding:18px;max-height:94dvh}.profile-setup-close{top:0}}
+
+/* The universal chat workspace is the primary messaging launcher. Keep the legacy
+   social controls above it on desktop and off the narrow mobile viewport. */
+.social-launchers { right: 22px !important; bottom: 82px !important; }
+@media (max-width: 600px) { .social-launchers { display: none !important; } }

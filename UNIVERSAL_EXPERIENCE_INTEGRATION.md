@@ -1,90 +1,96 @@
-# Universal Website Experience — UniTrade Integration
+# Universal Website Experience — integration guide
 
-## Product direction
+This layer separates reusable account, profile, messaging, notification and AI capabilities from UniTrade's marketplace-specific business rules. It is currently integrated with vanilla JavaScript, Firebase Authentication, Firestore, Supabase Storage and Agent37. The service boundaries are designed to be reusable, but changing providers requires writing and testing the matching adapter.
 
-UniTrade keeps its own campus marketplace identity and business logic. The Universal Website Experience is a configurable capability layer, not a HackVerse clone and not a forced redesign. The layer is designed to be portable to other products by changing configuration and adapters rather than copying UniTrade marketplace rules.
+## Files
 
-## Architecture in this build
+| File | Responsibility |
+|---|---|
+| `universal-config.js` | Feature flags, profile schema, permissions and limits |
+| `universal-experience.js` | Domain-neutral service APIs and adapter registry |
+| `universal-hub.js` / `.css` | Profile editor, account centre, preferences, activity, notifications and AI Wish |
+| `universal-chat.js` / `.css` | Direct/group chat, group management and private staged attachments |
+| `agent37-widget.js` / `.css` | Floating Q&A assistant and account-scoped chat history |
+| `storage-service.js` | Supabase public/private storage adapter |
+| `api/` | Authenticated server routes for group management, file access and AI action parsing |
 
-- `universal-config.js`: central app identity, adapter selection, feature flags, profile field configuration, theme inheritance, and limits.
-- `universal-experience.js`: domain-neutral browser service facade.
-- `firebase-config.js`: Firebase Authentication + Firestore adapter (identity and application records).
-- `storage-service.js`: Supabase Storage adapter (file objects only; upload signing/deletion are server-authorized through Vercel APIs).
-- `social.js`: existing UniTrade campus profile discovery, two-person chat, and notification UI.
-- `agent37-widget.js` + `/api/agent37-chat`: existing chatbot surface and server proxy.
+## Configuration
 
-The facade is exposed as `window.UniversalExperience`.
+`window.UniTradeExperienceConfig` is created from defaults and can be overridden by defining `window.UNIVERSAL_EXPERIENCE_CONFIG` before loading `universal-config.js`.
 
-## Feature flags
+Current feature defaults:
 
-The current defaults intentionally enable only features that have a meaningful implementation in this source tree:
+| Feature | State | Boundary |
+|---|---|---|
+| Profile and profile privacy | Enabled | Private fields remain in `/users/{uid}`; directory reads are campus-scoped |
+| Direct messaging | Enabled | Two-person Firestore conversations |
+| Group messaging | Enabled | 3–20 members; server-side membership management |
+| Attachments | Enabled | Up to 5 per message, 15 MB each; private Supabase bucket |
+| AI chatbot and history | Enabled | Agent37 proxy; account history saved for signed-in users |
+| AI actions / AI Wish | Enabled | Four allow-listed actions; explicit confirmation |
+| Notifications | Enabled | In-app Firestore notifications and account list/read controls |
+| Settings | Enabled | Appearance, communication, privacy and accessibility preferences |
+| Activity history | Enabled | Private metadata timeline; does not store message bodies |
+| User connections | Disabled | Connection-request workflow is not implemented |
+| Admin panel | Disabled | Role-managed moderation console is not implemented |
 
-| Feature | Default | Current state |
-|---|---:|---|
-| Profile | on | Existing campus profile flow + owner-scoped profile service |
-| Direct messaging | on | Existing two-person text chat |
-| Group messaging | off | Not implemented |
-| Attachments | off | Listing image uploads only; chat attachments not implemented |
-| AI chatbot | on | Existing Agent37 chatbot |
-| AI actions | off | No registered action executor yet |
-| Notifications | on | Existing Firestore notification stream and helper service |
-| Settings | on | Existing local UI settings plus new persistent preference service |
-| Activity history | on | Private activity service API; activity timeline UI still pending |
-| User connections | off | Not implemented |
-| Admin panel | off | Not implemented |
-| Guest access | on | Existing guest/local browsing behavior; cloud writes still require auth |
+## Service APIs
 
-To customize a future integration, define `window.UNIVERSAL_EXPERIENCE_CONFIG` before `universal-config.js` loads. Do not enable a feature flag until its UI, backend operations, rules, tests and deployment are complete.
-
-## Available service APIs
+After Firebase and the universal scripts have loaded, use `window.UniversalExperience`:
 
 ```js
-// Current signed-in user's private profile only
-const profile = await UniversalExperience.ProfileService.get();
-await UniversalExperience.ProfileService.updatePrivate({ bio: 'A short introduction' });
+const UX = window.UniversalExperience;
 
-// Persist a supported preference section
-await UniversalExperience.SettingsService.save('appearance', {
-  mode: 'system', reducedMotion: true
-});
-const preferences = await UniversalExperience.SettingsService.get();
+// Profile: read/update only the signed-in user's allowed private fields.
+const myProfile = await UX.ProfileService.getPrivate();
+await UX.ProfileService.updatePrivate({ bio: 'A short introduction.' });
 
-// Private activity metadata; never include message text, credentials, phone or student ID
-await UniversalExperience.ActivityService.record(
-  'profile.updated', 'Updated profile biography', 'profile'
-);
-const recentActivity = await UniversalExperience.ActivityService.recent(30);
+// Preferences: persistent, owner-scoped settings sections.
+await UX.SettingsService.save('appearance', { mode: 'dark', layout: 'comfortable' });
 
-// Existing per-user notifications
-const notifications = await UniversalExperience.NotificationService.list(50);
-await UniversalExperience.NotificationService.markRead(notifications[0].id);
+// Activity: metadata only; message content and private identifiers are not accepted.
+await UX.ActivityService.record('profile.updated', 'Updated profile', 'profile');
+
+// Notifications.
+const inbox = await UX.NotificationService.list(30);
+
+// Group actions use an authenticated server endpoint.
+const group = await UX.GroupService.request({ action: 'create', name: 'Campus Exchange', memberUids: ['uid1','uid2'] });
+
+// Allow-listed AI action registry; actions require validation and permission checks.
+const actionDefinitions = UX.ActionService.list();
 ```
 
-## Firestore changes
+## Profile and privacy boundary
 
-- `/users/{uid}` remains private to its owner. The rules now accept the actual profile payload (`updatedAt` is allowed and `id` is optional; if supplied it must match the UID).
-- `/users/{uid}/settings/{settingId}` is owner-only.
-- `/users/{uid}/activity/{activityId}` is owner-readable and append-only from the client.
-- Existing notification, marketplace, public profile and direct chat rules remain in the same rules file.
+`profileVisibility` accepts `campus`, `public` and `private`. In this UniTrade deployment the Firestore `/publicProfiles` rule allows reads only for verified users with the same `collegeKey`, and it excludes `private` profiles. Thus `public` currently means visible in the verified campus directory, not anonymous worldwide access. Email, phone and student ID are not placed in public directory documents.
 
-Publish the complete `firestore.rules` file to the exact Firebase project configured in `firebase-config.js`. Do not use public read/write rules.
+The `username` field is an optional display label only; this build does not reserve globally unique handles. Profile share links still require a signed-in, verified same-campus viewer.
 
-## Implementation phases still required by the master specification
+## Chat and storage boundary
 
-1. Profile UX: public profile routes, avatar/banner crop-preview, configurable sections, privacy policy enforcement for each read surface.
-2. Messaging: group conversations, membership roles, read receipts, typing/presence, reactions, reply/forward/pin, search, archive/mute/block/report.
-3. Attachments: staged picker, MIME/size validation, progress, secure signed upload, authorized download, media gallery; Supabase remains the configured storage provider.
-4. AI: persistent chatbot history/context controls and a separate allow-listed AI action registry with confirmation, authorization, audit and rate limits. No arbitrary AI-generated Firestore writes.
-5. Notifications: persistent preferences plus optional email/push delivery and quiet hours.
-6. Settings/security: sessions, recovery, MFA where supported, privacy enforcement, export and trusted account deletion workflow.
-7. Dashboard, activity timeline, connections and RBAC admin tools.
-8. Adapter interfaces and contract tests for non-Firebase auth/database/realtime providers.
-9. Automated tests: emulator rules tests, two-account authorization tests, mobile/responsive tests and Vercel end-to-end tests.
+Direct chat uses deterministic pair IDs. Group chat is created and membership-managed by `/api/group-chat`, which verifies Firebase identity, verified email, and same-campus completed profiles. Message reads are limited to conversation members by Firestore rules. Chat uploads and downloads go through `/api/chat-upload-sign` and `/api/chat-file`, each of which checks membership. Use a private `unitrade-private` Supabase bucket.
 
-## Deployment notes
+The current chat UI includes text, edit/delete for a sender's own message, read indicators, group details and administrator operations, and staged file selection. It does not yet implement typing indicators, reactions, reply/forward, pin/archive/mute, block/report, invite links or message-content search.
 
-- Hosting remains Vercel. Firebase Hosting is not used.
-- Firebase is still used for Authentication and Firestore only.
-- Supabase is used only for Storage. The service-role key must remain in Vercel environment variables.
-- The Agent37 key must remain server-side in Vercel environment variables.
-- After updating source, commit and push to the repository connected to Vercel. Publish Firestore rules separately; a rules publish does not require a website redeploy unless frontend code also changed.
+## Notification and settings boundary
+
+Notification preferences for in-app, direct chat, group chat, previews and sound can be saved. The current sender honors the in-app/direct/group toggles for new chat notifications. Email and push delivery, scheduled quiet hours and browser push registration are not implemented; the UI labels these limits rather than claiming they work.
+
+## AI boundary
+
+The floating chatbot is for Q&A and cannot read private live marketplace records through this integration. Signed-in users can save a limited number of recent conversations in private Firestore subcollections. AI Wish uses `/api/agent37-action` to parse requests into a fixed set of proposals; it does not execute arbitrary code or queries. The client then asks the user to confirm and calls the corresponding registered action.
+
+## Adapting to another website
+
+1. Inspect the host authentication, database, storage, navigation and CSS tokens.
+2. Keep the host's identity model; do not create a parallel user account database.
+3. Supply the host's `app`, `adapters`, `profile`, `navigation`, `permissions`, `theme`, `storage` and `limits` configuration before loading the config module.
+4. Implement provider adapters for auth, data, realtime, storage and AI. Merely changing adapter strings does not change the implementation.
+5. Enable only the modules that the host can support with backend rules and endpoints.
+6. Map the host's existing routes and design tokens; avoid importing UniTrade-specific marketplace services.
+7. Add and deploy authorization rules for every new private record and test with multiple roles/accounts.
+
+## Future modules
+
+User connections, admin/moderation, full multi-provider adapters, full data deletion, session management and additional messaging operations are intentionally outside the current enabled scope.

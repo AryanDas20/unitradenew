@@ -77,6 +77,35 @@
       const safeKind = kind === 'banner' ? 'banner' : 'avatar';
       return uploadImage(file, uid, `profile-${safeKind}`, onProgress, 3 * 1024 * 1024);
     },
+    async uploadChatAttachment(file, chatId, onProgress) {
+      if (!(file instanceof File)) throw new Error('Choose a valid attachment.');
+      if (!chatId || typeof chatId !== 'string') throw new Error('Open a conversation before attaching a file.');
+      if (file.size <= 0 || file.size > 15 * 1024 * 1024) throw new Error('Each chat attachment must be no larger than 15 MB.');
+      const allowed = new Set(['image/jpeg','image/png','image/webp','image/gif','application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation','text/plain','video/mp4','video/webm','audio/mpeg','audio/mp4','audio/wav','audio/webm']);
+      if (!allowed.has(file.type)) throw new Error('This file type is not permitted for chat attachments.');
+      const user = window.unitradeAuth?.currentUser;
+      if (!user) throw new Error('Sign in before uploading chat attachments.');
+      await user.reload();
+      if (!user.emailVerified) throw new Error('Verify your email address before uploading files.');
+      const token = await user.getIdToken();
+      onProgress?.(5);
+      const signed = await requestJson('/api/chat-upload-sign', token, { chatId, filename: file.name, contentType: file.type, size: file.size });
+      const client = requireSupabase();
+      const privateBucket = window.unitradeSupabaseConfig.privateBucket || 'unitrade-private';
+      onProgress?.(15);
+      const { error } = await client.storage.from(privateBucket).uploadToSignedUrl(signed.path, signed.token, file, { contentType: file.type, cacheControl: '3600', upsert: false });
+      if (error) throw new Error(error.message || 'Secure chat attachment upload failed.');
+      onProgress?.(100);
+      return { path: signed.path, name: file.name.slice(0, 140), type: file.type, size: file.size };
+    },
+    async getChatAttachmentUrl(chatId, path) {
+      const user = window.unitradeAuth?.currentUser;
+      if (!user) throw new Error('Sign in to view this attachment.');
+      const token = await user.getIdToken();
+      const result = await requestJson('/api/chat-file', token, { chatId, path });
+      if (!result.url) throw new Error('The secure file service did not return a download link.');
+      return result.url;
+    },
     async delete(path) {
       if (!path || typeof path !== 'string') return;
       const user = window.unitradeAuth?.currentUser;

@@ -3,9 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "description": "UniTrade static frontend with Firebase data services and Supabase Storage",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",
     "firebase-admin": "^13.5.0"
+  },
+  "scripts": {
+    "check": "node scripts/validate-source.js"
   }
 }

@@ -36,6 +36,25 @@ service cloud.firestore {
         && data.collegeKey == userData(request.auth.uid).collegeKey;
     }
 
+    function validOneChatAttachment(file, chatId) {
+      return file is map
+        && file.keys().hasOnly(['path','name','type','size'])
+        && file.path is string
+        && file.path.matches('chat-attachments/' + chatId + '/' + request.auth.uid + '/[A-Za-z0-9-]+')
+        && file.name is string && file.name.size() > 0 && file.name.size() <= 140
+        && file.type in ['image/jpeg','image/png','image/webp','image/gif','application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation','text/plain','video/mp4','video/webm','audio/mpeg','audio/mp4','audio/wav','audio/webm']
+        && file.size is int && file.size > 0 && file.size <= 15728640;
+    }
+
+    function validChatAttachments(files, chatId) {
+      return files is list && files.size() <= 5
+        && (files.size() < 1 || validOneChatAttachment(files[0], chatId))
+        && (files.size() < 2 || validOneChatAttachment(files[1], chatId))
+        && (files.size() < 3 || validOneChatAttachment(files[2], chatId))
+        && (files.size() < 4 || validOneChatAttachment(files[3], chatId))
+        && (files.size() < 5 || validOneChatAttachment(files[4], chatId));
+    }
+
     function validListing(data) {
       return data.title is string
         && data.title.size() > 0
@@ -54,32 +73,59 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.auth.uid == uid
         && request.resource.data.keys().hasOnly([
-          'id','name','email','emailVerified','photoURL','college','collegeShort','collegeKey','collegeAliases','course','department','city','year','hostel','bio','phone','phoneVerified','studentId','createdAt','updatedAt'
+          'id','name','username','email','emailVerified','photoURL','photoPath','bannerURL','bannerPath','jobTitle','organization','education','experience','skills','interests','socialLinks','website','profileVisibility','showLastSeen','college','collegeShort','collegeKey','collegeAliases','course','department','city','year','hostel','bio','phone','phoneVerified','studentId','createdAt','updatedAt'
         ])
         && (!('id' in request.resource.data) || request.resource.data.id == uid)
         && request.resource.data.email == request.auth.token.email
-        && request.resource.data.emailVerified == request.auth.token.email_verified;
+        && request.resource.data.emailVerified == request.auth.token.email_verified
+        && (!('profileVisibility' in request.resource.data) || request.resource.data.profileVisibility in ['campus','public','private'])
+        && (!('showLastSeen' in request.resource.data) || request.resource.data.showLastSeen is bool);
       allow get: if signedIn() && request.auth.uid == uid;
       allow list: if false;
       allow update: if signedIn()
         && request.auth.uid == uid
         && request.resource.data.keys().hasOnly([
-          'id','name','email','emailVerified','photoURL','college','collegeShort','collegeKey','collegeAliases','course','department','city','year','hostel','bio','phone','phoneVerified','studentId','createdAt','updatedAt'
+          'id','name','username','email','emailVerified','photoURL','photoPath','bannerURL','bannerPath','jobTitle','organization','education','experience','skills','interests','socialLinks','website','profileVisibility','showLastSeen','college','collegeShort','collegeKey','collegeAliases','course','department','city','year','hostel','bio','phone','phoneVerified','studentId','createdAt','updatedAt'
         ])
         && (!('id' in request.resource.data) || request.resource.data.id == uid)
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.emailVerified == request.auth.token.email_verified
-        && request.resource.data.createdAt == resource.data.createdAt;
+        && request.resource.data.createdAt == resource.data.createdAt
+        && (!('profileVisibility' in request.resource.data) || request.resource.data.profileVisibility in ['campus','public','private'])
+        && (!('showLastSeen' in request.resource.data) || request.resource.data.showLastSeen is bool);
       // Account deletion must be handled by a trusted cleanup workflow so public profiles,
       // marketplace records and Storage objects cannot be orphaned by a client-only delete.
       allow delete: if false;
 
       // Per-user preferences are private and can only be read or changed by their owner.
+      match /aiConversations/{conversationId} {
+        allow get, list: if signedIn() && request.auth.uid == uid;
+        allow create: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['title','sessionId','createdAt','updatedAt'])
+          && request.resource.data.title is string && request.resource.data.title.size() <= 100
+          && request.resource.data.sessionId is string && request.resource.data.sessionId.size() <= 128
+          && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp;
+        allow update: if signedIn() && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','updatedAt'])
+          && request.resource.data.title is string && request.resource.data.title.size() <= 100
+          && request.resource.data.updatedAt is timestamp;
+        allow delete: if signedIn() && request.auth.uid == uid;
+        match /messages/{messageId} {
+          allow get, list: if signedIn() && request.auth.uid == uid;
+          allow create: if signedIn() && request.auth.uid == uid
+            && request.resource.data.keys().hasOnly(['role','content','createdAt'])
+            && request.resource.data.role in ['user','assistant']
+            && request.resource.data.content is string && request.resource.data.content.size() <= 12000
+            && request.resource.data.createdAt is timestamp;
+          allow update, delete: if signedIn() && request.auth.uid == uid;
+        }
+      }
+
       match /settings/{settingId} {
         allow get, list: if signedIn() && request.auth.uid == uid;
         allow create, update: if signedIn()
           && request.auth.uid == uid
-          && request.resource.data.keys().hasOnly(['appearance','communication','privacy','accessibility','updatedAt'])
+          && request.resource.data.keys().hasOnly(['appearance','communication','privacy','accessibility','security','updatedAt'])
           && request.resource.data.updatedAt is timestamp;
         allow delete: if signedIn() && request.auth.uid == uid;
       }
@@ -136,12 +182,15 @@ service cloud.firestore {
     match /publicProfiles/{uid} {
       allow get, list: if verifiedCampusUser()
         && resource.data.collegeKey is string
-        && resource.data.collegeKey == userData(request.auth.uid).collegeKey;
+        && resource.data.collegeKey == userData(request.auth.uid).collegeKey
+        && (!('profileVisibility' in resource.data) || resource.data.profileVisibility in ['campus','public']);
       allow create, update: if signedIn()
         && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['uid','accountActive','lastSeenAt','name','college','collegeShort','collegeKey','collegeAliases','course','department','year','hostel','city','bio','photoURL'])
+        && request.resource.data.keys().hasOnly(['uid','accountActive','lastSeenAt','profileVisibility','showLastSeen','name','username','college','collegeShort','collegeKey','collegeAliases','course','department','year','hostel','city','bio','photoURL','bannerURL','jobTitle','organization','education','experience','skills','interests','website'])
         && request.resource.data.uid == uid
         && request.resource.data.accountActive == true
+        && request.resource.data.profileVisibility in ['campus','public','private']
+        && request.resource.data.showLastSeen is bool
         && request.resource.data.college is string
         && request.resource.data.collegeKey is string
         && request.resource.data.name is string
@@ -159,7 +208,8 @@ service cloud.firestore {
 
     match /chats/{chatId} {
       allow create: if verifiedCampusUser()
-        && request.resource.data.keys().hasOnly(['participants','participantNames','collegeKey','listingId','listingTitle','updatedAt'])
+        && request.resource.data.keys().hasOnly(['type','participants','participantNames','collegeKey','listingId','listingTitle','updatedAt'])
+        && (!('type' in request.resource.data) || request.resource.data.type == 'direct')
         && request.resource.data.participants is list
         && request.resource.data.participants.size() == 2
         && request.auth.uid in request.resource.data.participants
@@ -180,8 +230,7 @@ service cloud.firestore {
       allow update: if signedIn()
         && request.auth.uid in resource.data.participants
         && request.resource.data.participants == resource.data.participants
-        && request.resource.data.participants.size() == 2
-        && request.resource.data.participants[0] != request.resource.data.participants[1]
+        && (((!('type' in resource.data) || resource.data.type != 'group') && resource.data.participants.size() == 2) || (resource.data.type == 'group' && resource.data.participants.size() >= 3))
         && request.resource.data.collegeKey == resource.data.collegeKey
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['listingId','listingTitle','lastMessage','updatedAt'])
         && (!('listingId' in request.resource.data) || request.resource.data.listingId == null || request.resource.data.listingId is string)
@@ -193,22 +242,32 @@ service cloud.firestore {
         allow read: if signedIn() && request.auth.uid in
           get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
         allow create: if verifiedCampusUser()
-          && request.resource.data.keys().hasOnly(['senderUid','senderName','text','createdAt'])
+          && request.resource.data.keys().hasOnly(['senderUid','senderName','text','createdAt','attachments','readBy'])
           && request.resource.data.senderUid == request.auth.uid
           && request.resource.data.senderName is string
           && request.resource.data.senderName.size() <= 80
           && request.resource.data.createdAt is timestamp
           && request.resource.data.text is string
-          && request.resource.data.text.size() > 0
           && request.resource.data.text.size() <= 2000
-          && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
-        allow update: if signedIn()
-          && resource.data.senderUid == request.auth.uid
-          && request.resource.data.senderUid == resource.data.senderUid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','edited','editedAt'])
-          && request.resource.data.text is string
-          && request.resource.data.text.size() > 0
-          && request.resource.data.text.size() <= 2000;
+          && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants
+          && ((request.resource.data.text.size() > 0)
+            || ('attachments' in request.resource.data && request.resource.data.attachments is list && request.resource.data.attachments.size() > 0 && request.resource.data.attachments.size() <= 5))
+          && (!('attachments' in request.resource.data) || validChatAttachments(request.resource.data.attachments, chatId))
+          && (!('readBy' in request.resource.data) || (request.resource.data.readBy is list && request.resource.data.readBy.size() == 1 && request.auth.uid in request.resource.data.readBy));
+        allow update: if signedIn() && (
+          (resource.data.senderUid == request.auth.uid
+            && request.resource.data.senderUid == resource.data.senderUid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text','edited','editedAt'])
+            && request.resource.data.text is string
+            && request.resource.data.text.size() > 0
+            && request.resource.data.text.size() <= 2000)
+          || (request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readBy'])
+            && request.resource.data.readBy is list
+            && request.auth.uid in request.resource.data.readBy
+            && (!('readBy' in resource.data) || request.resource.data.readBy.hasAll(resource.data.readBy))
+            && request.resource.data.readBy.size() <= get(/databases/$(database)/documents/chats/$(chatId)).data.participants.size())
+        );
         allow delete: if signedIn() && resource.data.senderUid == request.auth.uid;
       }
     }

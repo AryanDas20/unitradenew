@@ -7,7 +7,8 @@
   const config = window.UNITRADE_SUPABASE_CONFIG || {
     url: 'https://ktkuobvvbmwyxxjnkogh.supabase.co',
     anonKey: 'sb_publishable_XRKrsHlObrzFg_zu0QO3KA_Z_oVGkkq',
-    bucket: 'unitrade-media'
+    bucket: 'unitrade-media',
+    privateBucket: 'unitrade-private'
   };
   const invalid = value => !value || /YOUR_SUPABASE|REPLACE_WITH/i.test(String(value));
   const missing = ['url', 'anonKey', 'bucket'].filter(key => invalid(config[key]));

@@ -51,10 +51,16 @@ function getBucket() {
   return bucket;
 }
 
+function getPrivateBucket() {
+  const bucket = process.env.SUPABASE_PRIVATE_BUCKET || 'unitrade-private';
+  if (!/^[a-z0-9][a-z0-9._-]{1,62}$/.test(bucket)) throw new Error('SUPABASE_PRIVATE_BUCKET has an invalid bucket name.');
+  return bucket;
+}
+
 function sendError(res, error) {
   const status = error.statusCode || 500;
   if (status >= 500) console.error('[UniTrade storage API]', error.message || error);
   return res.status(status).json({ error: status >= 500 ? 'Secure file storage is temporarily unavailable. Check the Vercel storage environment variables and server logs.' : error.message });
 }
 
-module.exports = { getSupabaseAdmin, getBucket, requireFirebaseUser, sendError };
+module.exports = { getFirebaseAdmin, getSupabaseAdmin, getBucket, getPrivateBucket, requireFirebaseUser, sendError };
