@@ -57,6 +57,9 @@
       const reason = window.unitradeFirebaseError || 'Firebase did not initialise. The static interface may load, but account, shared listing, and messaging features need Firebase.';
       notice('Firebase is not connected', `${reason} Check firebase-config.js, the Firebase SDK network requests, and your Vercel domain in Firebase Authentication → Settings → Authorized domains.`);
     }
+    if (window.unitradeFirebaseReady && !window.unitradeSupabaseReady) {
+      notice('Supabase Storage is not connected', window.unitradeSupabaseError || 'Configure supabase-config.js and the Vercel storage environment variables before uploading listing photos.');
+    }
     if (window.unitradeAppError) {
       notice('UniTrade could not initialize all controls', window.unitradeAppError, 'error');
     }
