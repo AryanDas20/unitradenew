@@ -25,19 +25,24 @@
 }
 
 [data-theme="light"] {
-  --bg: #eef3f9;
-  --bg-soft: #f6f8fc;
-  --surface: rgba(255,255,255,.84);
-  --surface-strong: rgba(255,255,255,.96);
-  --surface-2: rgba(20,38,70,.04);
-  --line: rgba(20,38,70,.10);
-  --line-strong: rgba(20,38,70,.16);
-  --text: #101828;
-  --muted: #5f6d82;
-  --muted-2: #7a8799;
-  --shadow: 0 24px 70px rgba(42,62,99,.14);
+  --bg: #dce9df;
+  --bg-soft: #e8f0e9;
+  --surface: rgba(239,247,240,.94);
+  --surface-strong: rgba(246,250,246,.98);
+  --surface-2: rgba(25,75,47,.075);
+  --line: rgba(24,75,46,.18);
+  --line-strong: rgba(24,75,46,.30);
+  --text: #142b1d;
+  --muted: #405b49;
+  --muted-2: #58715f;
+  --cyan: #167343;
+  --violet: #367d55;
+  --magenta: #a34f69;
+  --green: #187747;
+  --amber: #94611c;
+  --danger: #b83f50;
+  --shadow: 0 24px 70px rgba(22,59,36,.16);
 }
-
 * { box-sizing:border-box; }
 html { scroll-behavior:smooth; }
 body {
@@ -228,21 +233,35 @@ body.cursor-ready .cursor-glow{opacity:1}
   .listing-tags{max-width:calc(100% - 48px);}
 }
 
-/* Accessibility polish for light mode: reduce dark overlays and improve card/input contrast. */
-[data-theme="light"] body::after{background:radial-gradient(circle at 50% 16%,transparent 0 24%,rgba(32,48,76,.035) 70%)}
-[data-theme="light"] .canvas-overlay{background:linear-gradient(180deg,rgba(246,249,253,.04),rgba(246,249,253,.16) 72%,rgba(246,249,253,.22))}
-[data-theme="light"] .site-header{border-bottom-color:rgba(20,38,70,.10);box-shadow:0 8px 28px rgba(32,48,76,.05)}
-[data-theme="light"] .glass-panel,[data-theme="light"] .listing-card,[data-theme="light"] .listing-body{background:rgba(255,255,255,.96);border-color:rgba(20,38,70,.12);backdrop-filter:blur(12px)}
-[data-theme="light"] .listing-visual{border-bottom:1px solid rgba(20,38,70,.08)}
-[data-theme="light"] .listing-card{box-shadow:0 10px 30px rgba(32,48,76,.08)}
-[data-theme="light"] .listing-body p,[data-theme="light"] .section-heading p,[data-theme="light"] .page-hero p{color:#4c5b70}
-[data-theme="light"] .tiny-action,[data-theme="light"] .filter-select,[data-theme="light"] .filter-chip,[data-theme="light"] .compare-chip{background:#f5f7fb;color:#34445c;border-color:#d9e1ec}
-[data-theme="light"] .hero-card{background:linear-gradient(180deg,#fff,#f2f6fb);border:1px solid #dbe3ee;box-shadow:0 25px 70px rgba(42,62,99,.16)}
-[data-theme="light"] .avatar-stack span{border-color:#fff;background:#e8eef8;color:#26364f}
-[data-theme="light"] .btn-ghost{color:var(--text)}
-[data-theme="light"] .modal,.light-theme-modal{background:#fff;color:#101828}
-[data-theme="light"] input,[data-theme="light"] textarea,[data-theme="light"] select{color:#101828}
-
+/* Rich green light theme: balanced contrast, not washed-out pastel. */
+[data-theme="light"] body {background:radial-gradient(circle at 12% 0%,rgba(53,126,79,.13),transparent 32%),radial-gradient(circle at 92% 12%,rgba(30,102,61,.10),transparent 30%),linear-gradient(180deg,#dce9df 0%,#e8f0e9 44%,#dce9df 100%)}
+[data-theme="light"] body::before {background-image:linear-gradient(rgba(24,75,46,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(24,75,46,.045) 1px,transparent 1px)}
+[data-theme="light"] body::after {background:radial-gradient(circle at 50% 16%,transparent 0 24%,rgba(19,55,33,.045) 70%)}
+[data-theme="light"] .canvas-overlay {background:linear-gradient(180deg,rgba(220,233,223,.02),rgba(220,233,223,.10) 72%,rgba(220,233,223,.16))}
+[data-theme="light"] .site-header {background:rgba(225,238,227,.94);border-bottom-color:rgba(24,75,46,.18);box-shadow:0 8px 28px rgba(22,59,36,.10)}
+[data-theme="light"] .feature-rail {background:rgba(31,91,54,.055);border-color:rgba(24,75,46,.13)}
+[data-theme="light"] .glass-panel,[data-theme="light"] .listing-card,[data-theme="light"] .listing-body,[data-theme="light"] .modal,[data-theme="light"] .palette-panel {background:rgba(239,247,240,.97);color:var(--text);border-color:rgba(24,75,46,.19);backdrop-filter:blur(12px);box-shadow:0 12px 34px rgba(22,59,36,.11)}
+[data-theme="light"] .listing-card {background:#edf5ee}
+[data-theme="light"] .listing-visual {border-bottom:1px solid rgba(24,75,46,.14)}
+[data-theme="light"] .listing-body p,[data-theme="light"] .section-heading p,[data-theme="light"] .page-hero p {color:#405b49}
+[data-theme="light"] .tiny-action,[data-theme="light"] .filter-select,[data-theme="light"] .filter-chip,[data-theme="light"] .compare-chip,[data-theme="light"] .mobile-nav-links a,[data-theme="light"] .icon-btn,[data-theme="light"] .menu-btn {background:#dceade;color:#1b4930;border-color:#a9c4ae}
+[data-theme="light"] .hero-card {background:linear-gradient(145deg,#e9f3e9,#d6e7d9);border:1px solid #a9c6ae;box-shadow:0 25px 70px rgba(22,59,36,.17)}
+[data-theme="light"] .avatar-stack span {border-color:#e8f0e9;background:#cfe1d2;color:#193e29}
+[data-theme="light"] .btn-ghost {color:var(--text)}
+[data-theme="light"] input,[data-theme="light"] textarea,[data-theme="light"] select {color:#183b27;background:#f1f7f1;border-color:#a9c4ae}
+[data-theme="light"] input::placeholder,[data-theme="light"] textarea::placeholder {color:#627b68}
+[data-theme="light"] .btn-primary {background:linear-gradient(135deg,#176b3d,#27844f);color:#fff;border-color:#176b3d;box-shadow:0 9px 22px rgba(23,107,61,.20)}
+[data-theme="light"] .btn-secondary,[data-theme="light"] .btn-ghost {background:#d9e9dc;color:#1b4930;border-color:#a9c4ae}
+[data-theme="light"] .btn-secondary:hover,[data-theme="light"] .btn-ghost:hover,[data-theme="light"] .tiny-action:hover {background:#c9dfce}
+[data-theme="light"] .logo-mark {background:linear-gradient(135deg,#2b8b55,#a8d0ad);color:#102d1c;box-shadow:0 8px 28px rgba(30,102,61,.18)}
+[data-theme="light"] .section-heading h2 span,[data-theme="light"] .page-hero h1 span,[data-theme="light"] .hero-copy em {color:#176b3d}
+[data-theme="light"] .rail-icon,[data-theme="light"] .tour-preview span {color:#176b3d}
+[data-theme="light"] .auth-side {background:radial-gradient(circle at 20% 18%,rgba(35,117,66,.16),transparent 40%),radial-gradient(circle at 80% 75%,rgba(91,145,99,.15),transparent 44%),linear-gradient(160deg,rgba(35,117,66,.10),rgba(111,157,117,.08))}
+[data-theme="light"] .auth-mode-switch button.active {background:rgba(30,111,63,.13);color:#173d27;box-shadow:0 0 0 1px rgba(30,111,63,.20) inset}
+[data-theme="light"] .tour-preview {background:radial-gradient(circle at 10% 10%,rgba(35,117,66,.10),transparent 45%),rgba(28,91,51,.035)}
+[data-theme="light"] .tour-beam {border-color:#207344;box-shadow:0 0 0 9999px rgba(12,38,22,.55),0 0 45px rgba(32,115,68,.30),inset 0 0 24px rgba(32,115,68,.06)}
+[data-theme="light"] .ambient {opacity:.10}
+[data-theme="light"] .cursor-glow {background:radial-gradient(circle,rgba(35,117,66,.10),transparent 66%);mix-blend-mode:multiply}
 /* UniTrade auth refresh: clearer hierarchy, accessible fields, and a calmer sign-in flow. */
 .auth-modal .auth-form-pane{display:flex;flex-direction:column;justify-content:center;gap:0}
 .auth-form-pane .section-kicker{display:inline-block;margin-bottom:5px;letter-spacing:.14em}

@@ -4,6 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#070b14">
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('unitrade_theme');
+        document.documentElement.dataset.theme = savedTheme && JSON.parse(savedTheme) === 'light' ? 'light' : 'dark';
+      } catch (_) { document.documentElement.dataset.theme = 'dark'; }
+    })();
+  </script>
   <meta name="description" content="UniTrade — a premium campus circular marketplace for student-to-student exchange.">
   <title>UniTrade — Campus Circular Marketplace</title>
   <link rel="stylesheet" href="style.css">
